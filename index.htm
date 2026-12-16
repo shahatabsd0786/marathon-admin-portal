@@ -6,24 +6,11 @@
   <title>Akhta Mini Marathon 2027 — Command Portal</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --dark: #0f172a;
-      --primary: #4f46e5;
-      --primary-2: #7c3aed;
-      --cyan: #06b6d4;
-      --pink: #ec4899;
-      --success: #059669;
-      --success-bg: #dcfce7;
-      --warning: #d97706;
-      --warning-bg: #fef3c7;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --info-bg: #dbeafe;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 16px;
+      --bg: #f1f5f9; --surface: #ffffff; --dark: #0f172a;
+      --primary: #4f46e5; --primary-2: #7c3aed; --cyan: #06b6d4; --pink: #ec4899;
+      --success: #059669; --success-bg: #dcfce7; --warning: #d97706; --warning-bg: #fef3c7;
+      --danger: #dc2626; --danger-bg: #fee2e2; --info-bg: #dbeafe;
+      --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --radius: 16px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
@@ -56,7 +43,7 @@
     }
     @keyframes borderFlow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
     @keyframes cardPop { from { opacity: 0; transform: translateY(24px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .auth-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(18px); border-radius: 21px; padding: 28px 26px; }
+    .auth-card { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(18px); border-radius: 21px; padding: 28px 26px; }
     .runner-emblem {
       width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 18px;
       background: linear-gradient(135deg, #4f46e5, #ec4899); display: flex; align-items: center; justify-content: center;
@@ -89,6 +76,7 @@
     .pwd-wrap input { padding-right: 42px; }
     .pwd-eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 16px; color: #64748b; padding: 4px; }
     .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .approval-note { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px; padding: 9px 11px; font-size: 12px; line-height: 1.45; margin-bottom: 14px; }
 
     /* Buttons */
     .btn {
@@ -122,6 +110,18 @@
     .alert-warn { background: var(--warning-bg); border: 1px solid #fde68a; color: #92400e; }
     .alert-success { background: var(--success-bg); border: 1px solid #bbf7d0; color: #065f46; }
 
+    /* Banners */
+    .pending-banner {
+      background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1.5px solid #f59e0b; color: #78350f;
+      border-radius: 14px; padding: 12px 16px; margin-bottom: 12px;
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.18);
+    }
+    .pending-banner.users-alert {
+      background: linear-gradient(135deg, #e0e7ff, #ede9fe); border-color: #6366f1; color: #312e81;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.18);
+    }
+
     /* Dashboard */
     #dashboardScreen { display: none; }
     .topbar {
@@ -149,24 +149,29 @@
     .section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .stat-card {
       background: #fff; border-radius: var(--radius); padding: 17px; border: 1px solid var(--border);
-      box-shadow: 0 4px 14px rgba(15,23,42,0.04); position: relative; overflow: hidden; transition: transform 0.2s;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.04); position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
     }
-    .stat-card:hover { transform: translateY(-3px); }
+    .stat-card.clickable { cursor: pointer; }
+    .stat-card.clickable:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(15,23,42,0.12); }
     .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 5px; height: 100%; background: var(--accent, var(--primary)); }
     .stat-card.grad-green { background: linear-gradient(135deg, #047857, #10b981); color: #fff; border: none; }
     .stat-card.grad-purple { background: linear-gradient(135deg, #4338ca, #7c3aed, #db2777); color: #fff; border: none; }
     .stat-card.grad-orange { background: linear-gradient(135deg, #c2410c, #f59e0b); color: #fff; border: none; }
     .stat-card.grad-cyan { background: linear-gradient(135deg, #0369a1, #06b6d4); color: #fff; border: none; }
+    .stat-card.grad-rose { background: linear-gradient(135deg, #be123c, #f43f5e); color: #fff; border: none; }
     .stat-card[class*="grad-"]::before { display: none; }
-    .stat-card[class*="grad-"] .stat-label, .stat-card[class*="grad-"] .stat-sub { color: rgba(255,255,255,0.88); }
+    .stat-card[class*="grad-"] .stat-label, .stat-card[class*="grad-"] .stat-sub { color: rgba(255,255,255,0.9); }
     .stat-card[class*="grad-"] .stat-val { color: #fff; }
-    .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; margin-bottom: 6px; }
+    .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .tap-pill { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,0.22); color: inherit; font-weight: 800; }
+    .stat-card:not([class*="grad-"]) .tap-pill { background: #e0e7ff; color: var(--primary); }
     .stat-val { font-size: 27px; font-weight: 900; }
-    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
 
+    .quick-action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
     .prog-row { margin-bottom: 12px; }
     .prog-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
     .prog-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
@@ -193,6 +198,7 @@
     th { background: #f8fafc; font-weight: 800; color: #334155; font-size: 11.5px; text-transform: uppercase; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #f8fafc; }
+    tr.row-pending td { background: #fffbeb; }
 
     .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .b-green { background: var(--success-bg); color: #065f46; }
@@ -200,6 +206,7 @@
     .b-red { background: var(--danger-bg); color: #991b1b; }
     .b-blue { background: var(--info-bg); color: #1e40af; }
     .b-purple { background: #f3e8ff; color: #6b21a8; }
+    .b-pink { background: #fce7f3; color: #9d174d; }
     .b-gray { background: #e2e8f0; color: #334155; }
 
     .token-chip { display: inline-flex; align-items: center; gap: 5px; background: #fef2f2; border: 1px dashed #dc2626; color: #991b1b; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; margin-top: 4px; }
@@ -208,8 +215,8 @@
 
     .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; backdrop-filter: blur(3px); }
     .modal-bg.open { display: flex; }
-    .modal { width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 25px 60px rgba(0,0,0,0.4); }
-    .modal.modal-lg { max-width: 760px; }
+    .modal { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 25px 60px rgba(0,0,0,0.4); }
+    .modal.modal-lg { max-width: 820px; }
     .modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 10px; color: var(--dark); }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
 
@@ -225,7 +232,7 @@
     .loader-overlay.open { display: flex; }
     .loader-box { background: #fff; padding: 16px 26px; border-radius: 14px; font-weight: 800; color: var(--primary); box-shadow: 0 15px 35px rgba(0,0,0,0.25); }
 
-    @media print { .topbar, .nav-bar, .filters, .sub-tab-bar, .action-group, .btn { display: none !important; } body { background: #fff; } .card { box-shadow: none; border: 1px solid #000; } }
+    @media print { .topbar, .nav-bar, .filters, .sub-tab-bar, .action-group, .btn, .quick-action-bar, .pending-banner { display: none !important; } body { background: #fff; } .card { box-shadow: none; border: 1px solid #000; } }
   </style>
 </head>
 <body>
@@ -233,7 +240,7 @@
 <div id="loader" class="loader-overlay"><div class="loader-box">⏳ Syncing with Google Sheets...</div></div>
 <div id="toast" class="toast"></div>
 
-<!-- ==================== 1. ANIMATED COLORFUL AUTH SCREEN ==================== -->
+<!-- ==================== 1. AUTH SCREEN (SIGN IN + NEW ORGANIZER REGISTRATION) ==================== -->
 <div id="authScreen" class="auth-wrap">
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
@@ -245,15 +252,15 @@
         <div class="runner-emblem">🏃‍♂️</div>
         <div class="brand-pill"><span class="pulse-dot"></span> AKHTA MINI MARATHON 2027</div>
         <h1>Command & Organizer Portal</h1>
-        <p>Live Registrations • Application PDFs • Khata Ledger</p>
+        <p>Live Registrations • Application PDFs • Smart Khata</p>
       </div>
       <div class="auth-tabs">
-        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
-        <button class="auth-tab" id="tabSignupBtn" onclick="switchAuthTab('signup')">New Organizer</button>
+        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">🔐 Sign In</button>
+        <button class="auth-tab" id="tabSignupBtn" onclick="switchAuthTab('signup')">📝 New Registration</button>
       </div>
       <div id="authAlert" class="alert-box"></div>
 
-      <!-- Google Autofill ENABLED -->
+      <!-- SIGN IN FORM -->
       <form id="loginForm" method="post" action="#" onsubmit="handleLogin(event)" autocomplete="on">
         <div class="form-group">
           <label for="loginUserId">User ID</label>
@@ -267,12 +274,17 @@
           </div>
         </div>
         <button type="submit" class="btn btn-primary btn-block btn-shine">🚀 Sign In to Portal</button>
-        <div style="text-align:center; margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
           <button type="button" class="link-btn" onclick="openForgotModal()">Forgot Password?</button>
+          <button type="button" class="link-btn" onclick="switchAuthTab('signup')">New Organizer? Register →</button>
         </div>
       </form>
 
+      <!-- SELF-REGISTRATION FORM (ORGANIZER SETS OWN ID & PASSWORD; SUPER ADMIN APPROVES) -->
       <form id="signupForm" style="display:none;" onsubmit="handleSignup(event)" autocomplete="on">
+        <div class="approval-note">
+          🔒 <b>Note:</b> Set your own User ID & Password below. Your account will stay <b>Pending</b> until approved by Super Admin.
+        </div>
         <div class="form-group">
           <label for="regName">Full Name (Exact Organizer Name)</label>
           <input type="text" id="regName" name="name" autocomplete="name" placeholder="e.g. Azhar Ali" required />
@@ -283,17 +295,20 @@
           <input type="tel" id="regMobile" name="tel" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number" required />
         </div>
         <div class="form-group">
-          <label for="regUserId">Choose User ID</label>
+          <label for="regUserId">Create Your User ID</label>
           <input type="text" id="regUserId" name="username" autocomplete="username" placeholder="No spaces, e.g. azhar01" required />
         </div>
         <div class="form-group">
-          <label for="regPassword">Create Password</label>
+          <label for="regPassword">Set Your Own Password</label>
           <div class="pwd-wrap">
             <input type="password" id="regPassword" name="new-password" autocomplete="new-password" minlength="4" placeholder="Minimum 4 characters" required />
             <button type="button" class="pwd-eye" onclick="togglePwd('regPassword', this)">👁️</button>
           </div>
         </div>
-        <button type="submit" class="btn btn-success btn-block btn-shine">📝 Register for Super Admin Approval</button>
+        <button type="submit" class="btn btn-success btn-block btn-shine">📝 Submit Registration for Approval</button>
+        <div style="text-align:center; margin-top:12px;">
+          <button type="button" class="link-btn" onclick="switchAuthTab('login')">← Already Registered? Sign In</button>
+        </div>
       </form>
     </div>
   </div>
@@ -306,7 +321,8 @@
       <h2>🏃 Akhta Mini Marathon 2027 — Portal</h2>
       <div class="user-meta" id="userWelcomeText"></div>
     </div>
-    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+      <span id="lastSyncText" style="font-size:11.5px; color:#cbd5e1;"></span>
       <button class="btn btn-sm btn-info" onclick="window.print()">🖨️ Print</button>
       <button class="btn btn-sm btn-outline" onclick="loadDashboard()">🔄 Sync</button>
       <button class="btn btn-sm btn-danger" onclick="logout()">🚪 Logout</button>
@@ -314,25 +330,49 @@
   </div>
 
   <div class="nav-bar">
-    <button class="nav-btn active" onclick="showSection('secOverview', this)">📊 Dashboard</button>
-    <button class="nav-btn" onclick="showSection('secParticipants', this)">📋 Participants & PDFs</button>
-    <button class="nav-btn" onclick="showSection('secFinance', this)">💰 Organizer & Khata Ledger <span class="nav-badge-red" id="pendingHandoverBadge" style="display:none;">0</span></button>
-    <button class="nav-btn" id="navSuperAdmin" style="display:none;" onclick="showSection('secUsers', this)">👑 Users & Access</button>
+    <button class="nav-btn active" id="navBtnOverview" onclick="showSection('secOverview', this)">📊 Dashboard</button>
+    <button class="nav-btn" id="navBtnParticipants" onclick="showSection('secParticipants', this)">📋 Participants & PDFs</button>
+    <button class="nav-btn" id="navBtnFinance" onclick="showSection('secFinance', this)">💰 Organizer & Khata Ledger <span class="nav-badge-red" id="pendingHandoverBadge" style="display:none;">0</span></button>
+    <button class="nav-btn" id="navSuperAdmin" style="display:none;" onclick="showSection('secUsers', this)">👑 Users & Access <span class="nav-badge-red" id="pendingUsersBadge" style="display:none;">0</span></button>
     <button class="nav-btn" id="navRecycleBin" style="display:none;" onclick="showSection('secRecycleBin', this)">🗑️ Recycle Bin <span class="nav-badge-soft" id="binBadgeCount">0</span></button>
   </div>
 
   <div class="container">
+    <!-- SUPER ADMIN PENDING USER REGISTRATION BANNER -->
+    <div id="pendingUsersBanner" class="pending-banner users-alert">
+      <div><b>👤 New Organizer Registration Request:</b> <span id="pendingUsersBannerText"></span></div>
+      <button class="btn btn-sm btn-primary" onclick="jumpToUsers()">✅ Review & Approve User</button>
+    </div>
+
+    <!-- SUPER ADMIN PENDING FUND APPROVAL BANNER -->
+    <div id="pendingApprovalBanner" class="pending-banner">
+      <div><b>🔔 Pending Fund Approvals:</b> <span id="pendingBannerText"></span></div>
+      <button class="btn btn-sm btn-warning" onclick="jumpToApprovals()">⚡ Review & Approve Now</button>
+    </div>
+
     <!-- TAB 1: OVERVIEW -->
     <div id="secOverview" class="section active">
+      <div class="quick-action-bar">
+        <button class="btn btn-sm btn-primary" onclick="openFundSourcesModal()">🔍 Where Did Money Come From? (Fund Sources)</button>
+        <button class="btn btn-sm btn-warning" onclick="openPendingOrgsModal()">👥 Check Pending With Organizers</button>
+        <button class="btn btn-sm btn-danger" onclick="openUnpaidFormsModal()">⏳ Unpaid Pending Forms</button>
+        <button class="btn btn-sm btn-success" id="btnOrgQuickSend" style="display:none;" onclick="openSettleModal()">💸 Send Money / Fund to Super Admin</button>
+      </div>
+
       <div class="stats-grid" id="overviewStatsGrid"></div>
+
       <div class="grid-2">
         <div class="card"><div class="card-title" style="margin-bottom:14px;">📈 Live Collection & Status Progress</div><div id="visualProgressBox"></div></div>
-        <div class="card"><div class="card-title" style="margin-bottom:12px;">💳 Complete Fund Breakdown</div><div class="table-wrap" id="paymentSourceBox"></div></div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💳 Complete Fund Breakdown</div><button class="btn btn-xs btn-primary" onclick="openFundSourcesModal()">🔍 Sources</button></div>
+          <div class="table-wrap" id="paymentSourceBox"></div>
+        </div>
       </div>
+
       <div class="grid-2">
         <div class="card">
-          <div class="card-header"><div class="card-title">🧾 Organizer Cash Summary</div><button class="btn btn-xs btn-outline" onclick="document.querySelectorAll('.nav-btn')[2].click()">Full Ledger →</button></div>
-          <div class="table-wrap"><table><thead><tr><th>Organizer</th><th>Collected</th><th>Approved Given</th><th>Due</th></tr></thead><tbody id="overviewOrgBody"></tbody></table></div>
+          <div class="card-header"><div class="card-title">🧾 Organizer Cash Summary</div><button class="btn btn-xs btn-outline" onclick="document.getElementById('navBtnFinance').click()">Full Ledger →</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Organizer</th><th>Participant Cash</th><th>Approved Sent</th><th>Due Balance</th></tr></thead><tbody id="overviewOrgBody"></tbody></table></div>
         </div>
         <div class="card"><div class="card-title" style="margin-bottom:12px;">👥 Portal Users & Login Stats</div><div class="table-wrap" id="userActivitySummary"></div></div>
       </div>
@@ -373,21 +413,33 @@
     <div id="secFinance" class="section">
       <div class="stats-grid" id="financeTopCards"></div>
       <div class="sub-tab-bar">
-        <button class="sub-tab-btn active" id="subBtnOrg" onclick="switchFinanceTab('org')">💵 Organizer Participant Cash</button>
-        <button class="sub-tab-btn" id="subBtnKhata" onclick="switchFinanceTab('khata')">📒 Super Admin Khata Book & Handovers <span class="nav-badge-red" id="khataPendingPill" style="display:none;">0 Pending</span></button>
+        <button class="sub-tab-btn active" id="subBtnOrg" onclick="switchFinanceTab('org')">💵 Organizer Collection & Pending</button>
+        <button class="sub-tab-btn" id="subBtnKhata" onclick="switchFinanceTab('khata')">📒 Approvals, Transfers & Khata Book <span class="nav-badge-red" id="khataPendingPill" style="display:none;">0 Pending</span></button>
+        <button class="btn btn-sm btn-info" onclick="openFundSourcesModal()">🔍 Where Did Money Come From?</button>
       </div>
 
       <div id="finOrgView">
         <div class="card">
           <div class="card-header">
-            <div><div class="card-title">💵 Organizer Cash Collection & Balance Due</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Click any organizer to view their participants. Handovers count once approved by Super Admin.</div></div>
+            <div>
+              <div class="card-title">💵 Organizer Cash Collection, Extra Funds & Due Balance</div>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Click any organizer to view their participants & fund source history. Extra/Self funds never make balance negative!</div>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-sm btn-outline" onclick="exportLedgerCSV()">📥 Export Ledger CSV</button>
-              <button class="btn btn-sm btn-primary" id="btnSubmitHandoverOrg" onclick="openSettleModal('')">💸 Submit / Record Cash Handover</button>
+              <button class="btn btn-sm btn-primary" id="btnSubmitHandoverOrg" style="display:none;" onclick="openSettleModal()">💸 Send Money / Fund to Super Admin</button>
             </div>
           </div>
           <div class="table-wrap">
-            <table><thead><tr><th>Organizer Name</th><th>Paid Forms</th><th>Cash Collected (₹)</th><th>Pending Cash (₹)</th><th>Approved Given (₹)</th><th>Remaining Due (₹)</th><th>Actions</th></tr></thead><tbody id="hisabTableBody"></tbody></table>
+            <table>
+              <thead>
+                <tr>
+                  <th>Organizer Name</th><th>Paid Forms</th><th>Participant Cash (₹)</th>
+                  <th>Unpaid Forms (₹)</th><th>Approved Sent (₹)</th><th>Remaining Due (₹)</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="hisabTableBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -395,17 +447,31 @@
       <div id="finKhataView" style="display:none;">
         <div class="card">
           <div class="card-header">
-            <div><div class="card-title">🤝 Cash Handover Log (Organizer → Super Admin)</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Organizers can edit max 1 time. Super Admin approves to publish to all & can edit anytime.</div></div>
-            <button class="btn btn-sm btn-primary" onclick="openSettleModal('')">➕ Add Cash Handover</button>
+            <div>
+              <div class="card-title">🤝 Organizer Fund Transfers (Organizer → Super Admin)</div>
+              <div id="transferSubtitle" style="font-size:12.5px;color:var(--muted);margin-top:2px;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-outline" onclick="exportTransfersCSV()">📥 Export Transfers CSV</button>
+              <button class="btn btn-sm btn-primary" id="btnOrgSendInKhata" style="display:none;" onclick="openSettleModal()">💸 Send Money / Fund to Super Admin</button>
+            </div>
           </div>
           <div class="table-wrap">
-            <table><thead><tr><th>Date & Time</th><th>Organizer</th><th>Amount (₹)</th><th>Status & Approval</th><th>Note / Remark</th><th>Edits</th><th>Actions</th></tr></thead><tbody id="settleLogBody"></tbody></table>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date & Time</th><th>Organizer</th><th>Amount (₹)</th><th>Fund Source (कहाँ से आया?)</th>
+                  <th>Status & Approval</th><th>Note / Remark</th><th>Edits</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="settleLogBody"></tbody>
+            </table>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <div><div class="card-title">🎁 External Funds / Donations (Super Admin Khata Book)</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Visible transparently to all logged-in users.</div></div>
+            <div><div class="card-title">🎁 Direct External Funds / Donations (Super Admin Khata Book)</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Directly recorded by Super Admin & visible transparently to all logged-in users.</div></div>
             <button class="btn btn-sm btn-success" id="btnAddOtherFund" style="display:none;" onclick="openOtherFundModal()">➕ Add Donation / External Fund</button>
           </div>
           <div class="table-wrap">
@@ -415,21 +481,32 @@
       </div>
     </div>
 
-    <!-- TAB 4: USERS & ACCESS -->
+    <!-- TAB 4: USERS & ACCESS (SUPER ADMIN CREATE + SELF-REGISTERED APPROVALS + SAVED ID/PASSWORDS) -->
     <div id="secUsers" class="section">
       <div class="card">
-        <div class="card-title" style="margin-bottom:14px;">➕ Create New Organizer (Instant Approval)</div>
+        <div class="card-title" style="margin-bottom:6px;">➕ Create New Organizer Directly (Instant Approval)</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Super Admin can create accounts directly here, OR Organizers can self-register from the login page and wait for your approval below.</div>
         <form onsubmit="handleAdminCreateUser(event)" class="grid-2">
           <div class="form-group"><label>Organizer Full Name</label><input type="text" id="newOrgName" placeholder="e.g. Md Masum" required /></div>
           <div class="form-group"><label>Mobile Number</label><input type="tel" id="newOrgMobile" maxlength="10" placeholder="10-digit mobile" required /></div>
           <div class="form-group"><label>User ID</label><input type="text" id="newOrgUserId" placeholder="e.g. masum01" required /></div>
           <div class="form-group"><label>Password</label><input type="text" id="newOrgPass" minlength="4" placeholder="Set password" required /></div>
-          <div style="grid-column:1 / -1;"><button type="submit" class="btn btn-primary">✅ Create Organizer Account</button></div>
+          <div style="grid-column:1 / -1;"><button type="submit" class="btn btn-primary">✅ Create & Approve Organizer</button></div>
         </form>
       </div>
       <div class="card">
-        <div class="card-title" style="margin-bottom:12px;">👥 All Portal Users, Passwords & Login Activity</div>
-        <div class="table-wrap"><table><thead><tr><th>Name & Mobile</th><th>User ID</th><th>Password</th><th>Role / Status</th><th>Last Login & Count</th><th>Controls</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
+        <div class="card-header">
+          <div>
+            <div class="card-title">👥 All Users, Pending Registrations & Saved Credentials</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Pending self-registrations appear highlighted at the top. All User IDs & Passwords stay saved here for Super Admin.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name & Mobile</th><th>Saved User ID</th><th>Saved Password</th><th>Role / Status</th><th>Last Login & Count</th><th>Controls</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -446,7 +523,7 @@
 <!-- ==================== MODALS ==================== -->
 <div id="forgotModal" class="modal-bg"><div class="modal">
   <h3>🔑 Password Reset Information</h3>
-  <p style="font-size:13.5px;line-height:1.6;color:#334155;">Passwords can only be reset by the Super Admin. Contact below:</p>
+  <p style="font-size:13.5px;line-height:1.6;color:#334155;">Passwords can only be viewed or reset by the Super Admin. Contact below:</p>
   <div id="forgotAdminInfo" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:14px;margin:14px 0;font-size:14px;"></div>
   <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('forgotModal')">Close</button></div>
 </div></div>
@@ -474,14 +551,24 @@
   <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('rejectModal')">Cancel</button><button class="btn btn-danger" onclick="confirmReject()">❌ Reject & Generate Token</button></div>
 </div></div>
 
+<!-- SEND / EDIT MONEY MODAL WITH FUND SOURCE -->
 <div id="settleModal" class="modal-bg"><div class="modal">
-  <h3 id="settleModalTitle">🤝 Submit Cash Handover</h3>
+  <h3 id="settleModalTitle">💸 Send Money / Fund to Super Admin</h3>
   <p id="settleModalSub" style="font-size:12.5px;color:#64748b;margin-bottom:12px;"></p>
   <input type="hidden" id="settleEditRow" value="" />
   <div class="form-group"><label>Organizer Name</label><input type="text" id="settleOrgName" list="orgDatalist" required /><datalist id="orgDatalist"></datalist></div>
+  <div class="form-group">
+    <label>Fund Source (पैसा कहाँ से आया?)</label>
+    <select id="settleFundSource" required>
+      <option value="Participant Fee">🏃 Participant Fee (प्रतिभागियों से लिया गया ₹10 कैश)</option>
+      <option value="Self Contribution">🤝 Self Contribution (ऑर्गेनाइज़र ने खुद अपनी जेब से दिया)</option>
+      <option value="Arranged Donation / Fund">🎁 Arranged Donation / Fund (बाहर से डोनेशन / फंड अरेंज किया)</option>
+    </select>
+    <div class="hint">Choose correctly so participant cash balance stays 100% accurate.</div>
+  </div>
   <div class="form-group"><label>Amount (₹)</label><input type="number" id="settleAmount" min="1" required /></div>
-  <div class="form-group"><label>Remark / Note (Optional)</label><input type="text" id="settleNote" placeholder="e.g. Cash handed over / UPI" /></div>
-  <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('settleModal')">Cancel</button><button class="btn btn-success" onclick="confirmSettlement()">✅ Save</button></div>
+  <div class="form-group"><label>Remark / Donor Name / Note</label><input type="text" id="settleNote" placeholder="e.g. From 5 participants / Own pocket / Sponsor name" /></div>
+  <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('settleModal')">Cancel</button><button class="btn btn-success" onclick="confirmSettlement()">✅ Submit / Save</button></div>
 </div></div>
 
 <div id="otherFundModal" class="modal-bg"><div class="modal">
@@ -496,10 +583,34 @@
   <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('otherFundModal')">Cancel</button><button class="btn btn-success" onclick="confirmOtherFund()">✅ Save</button></div>
 </div></div>
 
+<div id="pendingOrgsModal" class="modal-bg"><div class="modal modal-lg">
+  <h3>👥 Cash Remaining With Organizers (बाकी हिसाब)</h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Shows every organizer who still holds collected participant cash or has unpaid cash forms.</p>
+  <div id="pendingOrgsBody"></div>
+  <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('pendingOrgsModal')">Close</button></div>
+</div></div>
+
+<div id="fundSourcesModal" class="modal-bg"><div class="modal modal-lg">
+  <h3>🔍 Where Did The Money Come From? (फंड सोर्स ब्रेकडाउन)</h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Complete breakdown of Participant Fees, Organizer Self Contributions, Arranged Funds & Direct Donations.</p>
+  <div id="fundSourcesBody"></div>
+  <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('fundSourcesModal')">Close</button></div>
+</div></div>
+
+<div id="unpaidFormsModal" class="modal-bg"><div class="modal modal-lg">
+  <h3>⏳ Unpaid / Pending Payment Forms</h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Participants whose ₹10 entry fee is still marked Payment Pending / Re-applied.</p>
+  <div id="unpaidFormsBody"></div>
+  <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('unpaidFormsModal')">Close</button></div>
+</div></div>
+
 <div id="orgDetailModal" class="modal-bg"><div class="modal modal-lg">
   <h3 id="orgDetailTitle">Organizer Statement</h3>
   <div id="orgDetailSummary" style="margin-bottom:12px;"></div>
-  <div class="table-wrap"><table><thead><tr><th>App No</th><th>Participant</th><th>Mobile</th><th>Status</th><th>Fee</th></tr></thead><tbody id="orgDetailBody"></tbody></table></div>
+  <h4 style="font-size:13.5px;margin:10px 0 6px;color:var(--dark);">🏃 Participant Cash Forms</h4>
+  <div class="table-wrap" style="margin-bottom:14px;"><table><thead><tr><th>App No</th><th>Participant</th><th>Mobile</th><th>Status</th><th>Fee</th></tr></thead><tbody id="orgDetailBody"></tbody></table></div>
+  <h4 style="font-size:13.5px;margin:10px 0 6px;color:var(--dark);">💸 Money / Funds Sent to Super Admin</h4>
+  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Status</th><th>Note</th></tr></thead><tbody id="orgTransfersBody"></tbody></table></div>
   <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('orgDetailModal')">Close</button></div>
 </div></div>
 
@@ -512,16 +623,13 @@
 </div></div>
 
 <script>
-  // =====================================================================
-  // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
-  // =====================================================================
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWR_3L7IrCrqdS7UUL1rvFUQLaMSuUeelGZFSWdERk0-89RTG-efQoBRnPGbVOwGJ4AA/exec';
 
   let STATE = {
     token: localStorage.getItem('marathon_token') || '',
     user: JSON.parse(localStorage.getItem('marathon_user') || 'null'),
-    superAdminName: 'Md Tabish Aqubal',
-    superAdminMobile: '7562033176',
+    superAdminName: 'Shahatab SD',
+    superAdminMobile: '9155116583',
     data: null
   };
 
@@ -537,7 +645,7 @@
     el.innerText = msg;
     el.className = 'toast show' + (isErr ? ' err' : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 3800);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
   }
 
   function togglePwd(id, btn) {
@@ -568,6 +676,12 @@
     else prompt('Copy:', txt);
   }
 
+  function sourceBadgeHtml(src, isLegacy) {
+    if (src === 'Self Contribution') return '<span class="badge b-pink">🤝 Self Contribution</span>';
+    if (src === 'Arranged Donation / Fund') return '<span class="badge b-purple">🎁 Arranged Fund</span>';
+    return '<span class="badge b-blue">🏃 Participant Fee</span>' + (isLegacy ? '<div style="font-size:10px;color:var(--warning);margin-top:2px;">(Old entry — Edit to tag source)</div>' : '');
+  }
+
   async function apiCall(payload) {
     if (!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0) throw new Error('Paste your Google Apps Script Web App URL in SCRIPT_URL.');
     const resp = await fetch(SCRIPT_URL, {
@@ -594,10 +708,10 @@
   }
 
   function openForgotModal() {
-    const wa = buildWaLink(STATE.superAdminMobile, 'Hello ' + STATE.superAdminName + ', I forgot my Marathon Portal password. Please reset it.');
+    const wa = buildWaLink(STATE.superAdminMobile, 'Hello ' + STATE.superAdminName + ', I forgot my Marathon Portal password. Please tell or reset it.');
     document.getElementById('forgotAdminInfo').innerHTML =
       '<b>Super Admin:</b> ' + esc(STATE.superAdminName) + '<br><b>Mobile:</b> ' + esc(STATE.superAdminMobile) +
-      '<br><br><a class="btn btn-wa btn-block" href="' + wa + '" target="_blank">💬 Request Password Reset on WhatsApp</a>';
+      '<br><br><a class="btn btn-wa btn-block" href="' + wa + '" target="_blank">💬 Contact Super Admin on WhatsApp</a>';
     openModal('forgotModal');
   }
 
@@ -620,7 +734,7 @@
         enterDashboard();
       } else if (res.status === 'pending_approval' || res.status === 'dismissed') {
         const wa = buildWaLink(STATE.superAdminMobile, 'Hello ' + STATE.superAdminName + ', please approve my Marathon Portal account. User ID: ' + userId);
-        showAuthAlert('warn', '<b>⚠️ ' + esc(res.message) + '</b><br>Super Admin: <b>' + esc(STATE.superAdminMobile) + '</b><br><br><a class="btn btn-wa btn-sm" href="' + wa + '" target="_blank">💬 Message on WhatsApp</a>');
+        showAuthAlert('warn', '<b>⚠️ ' + esc(res.message) + '</b><br>Super Admin: <b>' + esc(STATE.superAdminMobile) + '</b><br><br><a class="btn btn-wa btn-sm" href="' + wa + '" target="_blank">💬 Request Approval on WhatsApp</a>');
       } else showAuthAlert('error', esc(res.message || 'Login failed.'));
     } catch (err) { showAuthAlert('error', esc(err.message)); }
     finally { setLoader(false); }
@@ -639,8 +753,8 @@
       if (res.superAdminName) STATE.superAdminName = res.superAdminName;
       if (res.superAdminMobile) STATE.superAdminMobile = res.superAdminMobile;
       if (res.status === 'success') {
-        const wa = buildWaLink(STATE.superAdminMobile, 'Hello ' + STATE.superAdminName + ', I registered as an Organizer.\nName: ' + fullName + '\nUser ID: ' + userId + '\nPlease approve my account.');
-        showAuthAlert('success', '<b>✅ ' + esc(res.message) + '</b><br>Super Admin: <b>' + esc(STATE.superAdminMobile) + '</b><br><br><a class="btn btn-wa btn-sm" href="' + wa + '" target="_blank">💬 Send Approval Request</a>');
+        const wa = buildWaLink(STATE.superAdminMobile, 'Hello ' + STATE.superAdminName + ', I registered as a new Organizer.\nName: ' + fullName + '\nUser ID: ' + userId + '\nPlease approve my account so I can log in.');
+        showAuthAlert('success', '<b>✅ Registration Submitted!</b><br>Your ID (<code>' + esc(userId) + '</code>) and Password are saved. You can log in once <b>' + esc(STATE.superAdminName) + '</b> approves your account.<br><br><a class="btn btn-wa btn-sm" href="' + wa + '" target="_blank">💬 Message Super Admin for Approval</a>');
         document.getElementById('signupForm').reset();
       } else showAuthAlert('error', esc(res.message || 'Registration failed.'));
     } catch (err) { showAuthAlert('error', esc(err.message)); }
@@ -670,21 +784,41 @@
     document.getElementById('finKhataView').style.display = tab === 'khata' ? 'block' : 'none';
   }
 
+  function jumpToApprovals() {
+    showSection('secFinance', document.getElementById('navBtnFinance'));
+    switchFinanceTab('khata');
+  }
+
+  function jumpToUsers() {
+    showSection('secUsers', document.getElementById('navSuperAdmin'));
+  }
+
   function enterDashboard() {
     document.getElementById('authScreen').style.display = 'none';
     document.getElementById('dashboardScreen').style.display = 'block';
     const isSuper = STATE.user && STATE.user.role === 'SUPER_ADMIN';
+
     document.getElementById('userWelcomeText').innerHTML =
       'Logged in as <b>' + esc(STATE.user.fullName) + '</b> (' + esc(STATE.user.userId) + ')' +
       (isSuper ? '<span class="role-pill role-super">SUPER ADMIN</span>' : '<span class="role-pill role-org">ORGANIZER</span>');
+
     document.getElementById('navSuperAdmin').style.display = isSuper ? 'inline-flex' : 'none';
     document.getElementById('navRecycleBin').style.display = isSuper ? 'inline-flex' : 'none';
     document.getElementById('btnAddOtherFund').style.display = isSuper ? 'inline-flex' : 'none';
     document.querySelectorAll('.sa-only-col').forEach(el => el.style.display = isSuper ? 'table-cell' : 'none');
-    document.getElementById('btnSubmitHandoverOrg').innerText = isSuper ? '➕ Record Cash from Organizer' : '💸 Submit Cash Given to Super Admin';
+
+    document.getElementById('btnSubmitHandoverOrg').style.display = isSuper ? 'none' : 'inline-flex';
+    document.getElementById('btnOrgSendInKhata').style.display = isSuper ? 'none' : 'inline-flex';
+    document.getElementById('btnOrgQuickSend').style.display = isSuper ? 'none' : 'inline-flex';
+
+    document.getElementById('transferSubtitle').innerText = isSuper
+      ? 'Super Admin Panel: Approve, Reject, or Edit (unlimited) money sent by Organizers. Add direct donations in the Khata card below.'
+      : 'Send your collected cash, self contribution, or arranged funds to Super Admin. You can edit your entry max 1 time.';
+
     document.getElementById('orgCashHint').innerText = isSuper
       ? 'Super Admin: Download Form PDFs, Issue Fee Receipts, Accept, Reject, Undo & Delete.'
       : 'Organizer: Download any participant\'s Form PDF & accept your own Cash payments. (Fee Receipt is Super Admin only)';
+
     loadDashboard();
   }
 
@@ -695,13 +829,35 @@
       if (res.status === 'unauthorized') { showToast(res.message, true); logout(); return; }
       if (res.status !== 'success') { showToast(res.message || 'Load failed.', true); return; }
       STATE.data = res;
+      if (res.syncedAt) document.getElementById('lastSyncText').innerText = 'Synced: ' + res.syncedAt;
       document.getElementById('binBadgeCount').innerText = res.stats.recycleBinCount || 0;
+
+      const isSuper = STATE.user.role === 'SUPER_ADMIN';
       const pc = res.stats.pendingHandoverCount || 0;
       const pb = document.getElementById('pendingHandoverBadge'), kp = document.getElementById('khataPendingPill');
-      if (pc > 0) { pb.innerText = pc; pb.style.display = 'inline-block'; kp.innerText = pc + ' Pending'; kp.style.display = 'inline-block'; }
-      else { pb.style.display = 'none'; kp.style.display = 'none'; }
+      const banner = document.getElementById('pendingApprovalBanner');
+      if (pc > 0 && isSuper) {
+        pb.innerText = pc; pb.style.display = 'inline-block';
+        kp.innerText = pc + ' Pending'; kp.style.display = 'inline-block';
+        document.getElementById('pendingBannerText').innerText = pc + ' organizer transfer(s) totaling ₹' + (res.stats.pendingHandoverAmount || 0) + ' waiting for your approval.';
+        banner.style.display = 'flex';
+      } else {
+        pb.style.display = 'none'; kp.style.display = 'none'; banner.style.display = 'none';
+      }
+
+      // Pending Self-Registered Organizer Alert for Super Admin
+      const pu = res.stats.pendingUsers || 0;
+      const pub = document.getElementById('pendingUsersBadge'), uBanner = document.getElementById('pendingUsersBanner');
+      if (pu > 0 && isSuper) {
+        pub.innerText = pu; pub.style.display = 'inline-block';
+        document.getElementById('pendingUsersBannerText').innerText = pu + ' new organizer account(s) waiting for your approval before they can log in.';
+        uBanner.style.display = 'flex';
+      } else {
+        pub.style.display = 'none'; uBanner.style.display = 'none';
+      }
+
       renderOverview(); renderApplications(); renderFinance();
-      if (STATE.user.role === 'SUPER_ADMIN') { renderUsers(); renderRecycleBin(); }
+      if (isSuper) { renderUsers(); renderRecycleBin(); }
     } catch (err) { showToast('Connection Error: ' + err.message, true); }
     finally { setLoader(false); }
   }
@@ -709,32 +865,59 @@
   function renderOverview() {
     const s = STATE.data.stats;
     document.getElementById('overviewStatsGrid').innerHTML = `
-      <div class="stat-card grad-green"><div class="stat-label">Super Admin Available Fund</div><div class="stat-val">₹${s.superAdminAvailableFund}</div><div class="stat-sub">UPI ₹${s.onlineRevenue} + Org ₹${s.totalOrganizerHandover} + Donations ₹${s.totalDonations}</div></div>
-      <div class="stat-card grad-purple"><div class="stat-label">Grand Total Event Fund</div><div class="stat-val">₹${s.grandTotalEventFund}</div><div class="stat-sub">Fees ₹${s.totalParticipantRevenue} + Donations ₹${s.totalDonations}</div></div>
-      <div class="stat-card grad-orange"><div class="stat-label">Remaining With Organizers</div><div class="stat-val">₹${s.totalRemainingWithOrganizers}</div><div class="stat-sub">Collected ₹${s.cashRevenue} | Given ₹${s.totalOrganizerHandover}</div></div>
-      <div class="stat-card grad-cyan"><div class="stat-label">Total Participants</div><div class="stat-val">${s.totalApplications}</div><div class="stat-sub">Online: ${s.onlineCount} | Cash: ${s.cashCount}</div></div>
-      <div class="stat-card" style="--accent:#059669;"><div class="stat-label">Payment Done</div><div class="stat-val" style="color:var(--success);">${s.paidCount}</div><div class="stat-sub">Pending: ${s.pendingCount} | Rejected: ${s.rejectedCount}</div></div>
-      <div class="stat-card" style="--accent:#7c3aed;"><div class="stat-label">Portal Active Users</div><div class="stat-val">${s.loggedInUsersCount} / ${s.totalUsers}</div><div class="stat-sub">Pending Approval: ${s.pendingUsers}</div></div>`;
+      <div class="stat-card grad-purple clickable" onclick="openFundSourcesModal()">
+        <div class="stat-label">Grand Total Event Fund <span class="tap-pill">Tap Sources ↗</span></div>
+        <div class="stat-val">₹${s.grandTotalEventFund}</div>
+        <div class="stat-sub">Super Admin ₹${s.superAdminAvailableFund} + With Organizers ₹${s.totalRemainingWithOrganizers}</div>
+      </div>
+      <div class="stat-card grad-green clickable" onclick="openFundSourcesModal()">
+        <div class="stat-label">Available With Super Admin <span class="tap-pill">Details ↗</span></div>
+        <div class="stat-val">₹${s.superAdminAvailableFund}</div>
+        <div class="stat-sub">UPI ₹${s.onlineRevenue} + Approved Org ₹${s.totalOrganizerHandover} + Khata ₹${s.totalDonations}</div>
+      </div>
+      <div class="stat-card grad-orange clickable" onclick="openPendingOrgsModal()">
+        <div class="stat-label">Remaining With Organizers <span class="tap-pill">Who Holds? ↗</span></div>
+        <div class="stat-val">₹${s.totalRemainingWithOrganizers}</div>
+        <div class="stat-sub">Participant Cash ₹${s.cashRevenue} | Settled ₹${s.totalApprovedParticipantHandover}</div>
+      </div>
+      <div class="stat-card grad-rose clickable" onclick="openUnpaidFormsModal()">
+        <div class="stat-label">Unpaid Pending Forms <span class="tap-pill">View List ↗</span></div>
+        <div class="stat-val">₹${s.unpaidPendingAmount}</div>
+        <div class="stat-sub">${s.pendingCount} forms unpaid (UPI: ${s.unpaidOnlineCount} | Cash: ${s.unpaidCashCount})</div>
+      </div>
+      <div class="stat-card grad-cyan clickable" onclick="document.getElementById('navBtnParticipants').click()">
+        <div class="stat-label">Total Participants <span class="tap-pill">Open ↗</span></div>
+        <div class="stat-val">${s.totalApplications}</div>
+        <div class="stat-sub">Paid: ${s.paidCount} | Pending: ${s.pendingCount} | Rejected: ${s.rejectedCount}</div>
+      </div>
+      <div class="stat-card" style="--accent:#7c3aed;">
+        <div class="stat-label">Extra Funds & Donations</div>
+        <div class="stat-val" style="color:var(--primary);">₹${s.totalApprovedSelfContribution + s.totalApprovedArrangedFund + s.totalDonations}</div>
+        <div class="stat-sub">Self ₹${s.totalApprovedSelfContribution} | Arranged ₹${s.totalApprovedArrangedFund} | Direct ₹${s.totalDonations}</div>
+      </div>`;
 
     const tot = Math.max(1, s.totalApplications);
     const paidP = Math.round((s.paidCount / tot) * 100), pendP = Math.round((s.pendingCount / tot) * 100);
     const rejP = Math.round((s.rejectedCount / tot) * 100), onlP = Math.round((s.onlineCount / tot) * 100);
-    const handP = s.cashRevenue > 0 ? Math.min(100, Math.round((s.totalOrganizerHandover / s.cashRevenue) * 100)) : 0;
+    const handP = s.cashRevenue > 0 ? Math.min(100, Math.round((s.totalApprovedParticipantHandover / s.cashRevenue) * 100)) : 0;
 
     document.getElementById('visualProgressBox').innerHTML = `
       <div class="prog-row"><div class="prog-head"><span>✅ Payment Done (${s.paidCount}/${s.totalApplications})</span><span>${paidP}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${paidP}%;background:linear-gradient(90deg,#059669,#34d399);"></div></div></div>
-      <div class="prog-row"><div class="prog-head"><span>⏳ Payment Pending (${s.pendingCount})</span><span>${pendP}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${pendP}%;background:linear-gradient(90deg,#d97706,#fbbf24);"></div></div></div>
+      <div class="prog-row"><div class="prog-head"><span>⏳ Unpaid Pending Forms (${s.pendingCount} = ₹${s.unpaidPendingAmount})</span><span>${pendP}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${pendP}%;background:linear-gradient(90deg,#d97706,#fbbf24);"></div></div></div>
       <div class="prog-row"><div class="prog-head"><span>❌ Rejected (${s.rejectedCount})</span><span>${rejP}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${rejP}%;background:linear-gradient(90deg,#dc2626,#fb7185);"></div></div></div>
       <div class="prog-row"><div class="prog-head"><span>📱 Online UPI Share (${s.onlineCount} vs ${s.cashCount} Cash)</span><span>${onlP}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${onlP}%;background:linear-gradient(90deg,#2563eb,#38bdf8);"></div></div></div>
-      <div class="prog-row" style="margin-bottom:0;"><div class="prog-head"><span>🤝 Organizer Cash Settled (₹${s.totalOrganizerHandover}/₹${s.cashRevenue})</span><span>${handP}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${handP}%;background:linear-gradient(90deg,#7c3aed,#ec4899);"></div></div></div>`;
+      <div class="prog-row" style="margin-bottom:0;"><div class="prog-head"><span>🤝 Participant Cash Settled (₹${s.totalApprovedParticipantHandover}/₹${s.cashRevenue})</span><span>${handP}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${handP}%;background:linear-gradient(90deg,#7c3aed,#ec4899);"></div></div></div>`;
 
     document.getElementById('paymentSourceBox').innerHTML = `<table>
-      <tr><td>Online (UPI) Received</td><td><b>₹${s.onlineRevenue}</b></td></tr>
-      <tr><td>Cash Collected by Organizers</td><td><b>₹${s.cashRevenue}</b></td></tr>
-      <tr><td>Approved Cash Given to Super Admin</td><td style="color:var(--success);"><b>₹${s.totalOrganizerHandover}</b></td></tr>
+      <tr><td>Online UPI Participant Fees</td><td><b>₹${s.onlineRevenue}</b></td></tr>
+      <tr><td>Participant Cash Settled to Super Admin</td><td style="color:var(--success);"><b>₹${s.totalApprovedParticipantHandover}</b></td></tr>
+      <tr><td>Organizer Self Contributions (Own Pocket)</td><td style="color:#be185d;"><b>₹${s.totalApprovedSelfContribution}</b></td></tr>
+      <tr><td>Organizer Arranged Donations / Funds</td><td style="color:#6b21a8;"><b>₹${s.totalApprovedArrangedFund}</b></td></tr>
+      <tr><td>Direct Super Admin Khata Donations</td><td style="color:var(--primary);"><b>₹${s.totalDonations}</b></td></tr>
+      <tr style="background:#f0fdf4;"><td><b>Total With Super Admin</b></td><td><b style="color:var(--success);font-size:15px;">₹${s.superAdminAvailableFund}</b></td></tr>
       <tr><td>Cash Remaining With Organizers</td><td style="color:var(--danger);"><b>₹${s.totalRemainingWithOrganizers}</b></td></tr>
-      <tr><td>External Donations / Khata</td><td style="color:var(--primary);"><b>₹${s.totalDonations}</b></td></tr>
-      <tr style="background:#f0fdf4;"><td><b>Total With Super Admin</b></td><td><b style="color:var(--success);font-size:15px;">₹${s.superAdminAvailableFund}</b></td></tr></table>`;
+      <tr style="background:#eef2ff;"><td><b>Grand Total Event Fund</b></td><td><b style="color:var(--primary);font-size:15px;">₹${s.grandTotalEventFund}</b></td></tr>
+    </table>`;
 
     document.getElementById('userActivitySummary').innerHTML = `<table>
       <tr><td>Total Accounts</td><td><b>${s.totalUsers}</b></td></tr>
@@ -794,7 +977,6 @@
         } else tokenHtml = `<div style="font-size:11px;color:var(--primary);margin-top:3px;">${esc(a.reapplyToken)}</div>`;
       }
 
-      // Application PDF downloadable by ANY Organizer; Fee Receipt ONLY for Super Admin
       let docsHtml = '';
       if (a.pdfUrl && a.pdfUrl.indexOf('http') === 0) {
         docsHtml += `<a class="btn btn-xs btn-primary" href="${esc(getDriveDownloadUrl(a.pdfUrl))}" target="_blank" download>⬇️ Form PDF</a> `;
@@ -833,22 +1015,55 @@
     const isSuper = STATE.user.role === 'SUPER_ADMIN', myName = STATE.user.fullName.toLowerCase();
 
     document.getElementById('financeTopCards').innerHTML = `
-      <div class="stat-card grad-green"><div class="stat-label">Available With Super Admin</div><div class="stat-val">₹${s.superAdminAvailableFund}</div><div class="stat-sub">UPI ₹${s.onlineRevenue} + Org ₹${s.totalOrganizerHandover} + Donations ₹${s.totalDonations}</div></div>
-      <div class="stat-card grad-orange"><div class="stat-label">Remaining With Organizers</div><div class="stat-val">₹${s.totalRemainingWithOrganizers}</div><div class="stat-sub">Collected: ₹${s.cashRevenue}</div></div>
-      <div class="stat-card grad-purple"><div class="stat-label">External Donations / Khata</div><div class="stat-val">₹${s.totalDonations}</div><div class="stat-sub">${funds.length} entries</div></div>
-      <div class="stat-card grad-cyan"><div class="stat-label">Grand Total Event Fund</div><div class="stat-val">₹${s.grandTotalEventFund}</div><div class="stat-sub">Super Admin + Remaining Cash</div></div>`;
+      <div class="stat-card grad-purple clickable" onclick="openFundSourcesModal()">
+        <div class="stat-label">Grand Total Event Fund <span class="tap-pill">Sources ↗</span></div>
+        <div class="stat-val">₹${s.grandTotalEventFund}</div>
+        <div class="stat-sub">Super Admin ₹${s.superAdminAvailableFund} + With Orgs ₹${s.totalRemainingWithOrganizers}</div>
+      </div>
+      <div class="stat-card grad-green clickable" onclick="openFundSourcesModal()">
+        <div class="stat-label">Available With Super Admin <span class="tap-pill">Breakdown ↗</span></div>
+        <div class="stat-val">₹${s.superAdminAvailableFund}</div>
+        <div class="stat-sub">UPI ₹${s.onlineRevenue} + Org ₹${s.totalOrganizerHandover} + Direct ₹${s.totalDonations}</div>
+      </div>
+      <div class="stat-card grad-orange clickable" onclick="openPendingOrgsModal()">
+        <div class="stat-label">Remaining With Organizers <span class="tap-pill">View Who ↗</span></div>
+        <div class="stat-val">₹${s.totalRemainingWithOrganizers}</div>
+        <div class="stat-sub">Participant Cash ₹${s.cashRevenue} | Settled ₹${s.totalApprovedParticipantHandover}</div>
+      </div>
+      <div class="stat-card grad-rose clickable" onclick="openUnpaidFormsModal()">
+        <div class="stat-label">Unpaid Pending Forms <span class="tap-pill">View List ↗</span></div>
+        <div class="stat-val">₹${s.unpaidPendingAmount}</div>
+        <div class="stat-sub">${s.pendingCount} forms yet to pay</div>
+      </div>`;
 
     document.getElementById('orgDatalist').innerHTML = list.map(o => `<option value="${esc(o.organizerName)}">`).join('');
 
     document.getElementById('hisabTableBody').innerHTML = list.length ? list.map(o => {
       const isMe = o.organizerName.toLowerCase() === myName;
+      const extraTotal = o.selfContributionGiven + o.arrangedFundGiven + o.extraCredit;
+      let waRemBtn = '';
+      if (isSuper && o.cashRemaining > 0 && o.mobile) {
+        const msg = 'नमस्ते ' + o.organizerName + ', Akhta Mini Marathon 2027 में आपके पास प्रतिभागियों का ₹' + o.cashRemaining + ' कैश जमा होना बाकी है। कृपया पोर्टल से अपडेट कर दें।';
+        waRemBtn = `<a class="btn btn-xs btn-wa" href="${buildWaLink(o.mobile, msg)}" target="_blank">💬 Remind</a>`;
+      }
       return `<tr>
         <td><button class="link-btn" onclick="openOrgDetail('${esc(o.organizerName)}')">${esc(o.organizerName)} 🔍</button></td>
-        <td>${o.paidCount}</td><td><b>₹${o.cashCollected}</b></td>
-        <td style="color:var(--warning);">₹${o.pendingCount * 10} (${o.pendingCount})</td>
-        <td style="color:var(--success);font-weight:700;">₹${o.cashGiven}${o.pendingHandover > 0 ? `<div style="font-size:11px;color:var(--warning);">+ ₹${o.pendingHandover} Pending</div>` : ''}</td>
+        <td>${o.paidCount}</td>
+        <td><b>₹${o.cashCollected}</b></td>
+        <td style="color:var(--warning);font-weight:700;">₹${o.pendingCount * 10} (${o.pendingCount})</td>
+        <td style="color:var(--success);font-weight:700;">
+          ₹${o.cashGiven}
+          ${extraTotal > 0 ? `<div style="font-size:10.5px;color:#6b21a8;">(Incl. ₹${extraTotal} Self/Arranged)</div>` : ''}
+          ${o.pendingHandover > 0 ? `<div style="font-size:11px;color:var(--warning);">+ ₹${o.pendingHandover} Pending Approval</div>` : ''}
+        </td>
         <td><span class="badge ${o.cashRemaining > 0 ? 'b-red' : 'b-green'}">₹${o.cashRemaining}</span></td>
-        <td><div class="action-group"><button class="btn btn-xs btn-outline" onclick="openOrgDetail('${esc(o.organizerName)}')">👁️ View</button>${(isSuper || isMe) ? `<button class="btn btn-xs btn-primary" onclick="openSettleModal('${esc(o.organizerName)}')">${isSuper ? '➕ Receive' : '💸 Give Cash'}</button>` : ''}</div></td>
+        <td>
+          <div class="action-group">
+            <button class="btn btn-xs btn-outline" onclick="openOrgDetail('${esc(o.organizerName)}')">👁️ Details</button>
+            ${waRemBtn}
+            ${(!isSuper && isMe) ? `<button class="btn btn-xs btn-primary" onclick="openSettleModal()">💸 Send Money</button>` : ''}
+          </div>
+        </td>
       </tr>`;
     }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No organizer cash records yet.</td></tr>';
 
@@ -860,7 +1075,7 @@
       if (isSuper && l.approvalStatus === 'Pending') act += `<button class="btn btn-xs btn-danger" onclick="decideSettlement(${l.row}, 'Rejected')">❌ Reject</button>`;
       if (isSuper) {
         act += `<button class="btn btn-xs btn-warning" onclick="openEditSettleModal(${l.row})">✏️ Edit</button>`;
-        act += `<button class="btn btn-xs btn-outline" style="color:var(--danger);" onclick="deleteRecord('Cash_Settlements', ${l.row}, 'cash handover')">🗑️</button>`;
+        act += `<button class="btn btn-xs btn-outline" style="color:var(--danger);" onclick="deleteRecord('Cash_Settlements', ${l.row}, 'transfer entry')">🗑️</button>`;
       } else if (isMine && l.editCount < 1) {
         act += `<button class="btn btn-xs btn-warning" onclick="openEditSettleModal(${l.row})">✏️ Edit (1 Left)</button>`;
       } else if (isMine && l.editCount >= 1) {
@@ -868,40 +1083,157 @@
       }
       act += '</div>';
       return `<tr>
-        <td>${esc(l.date)}</td><td><b>${esc(l.organizerName)}</b><br><span style="font-size:11px;color:var(--muted);">By: ${esc(l.submittedBy)}</span></td>
+        <td>${esc(l.date)}</td>
+        <td><b>${esc(l.organizerName)}</b><br><span style="font-size:11px;color:var(--muted);">By: ${esc(l.submittedBy)}</span></td>
         <td style="color:var(--success);font-weight:800;font-size:14px;">₹${l.amount}</td>
+        <td>${sourceBadgeHtml(l.fundSource, l.isLegacySource)}</td>
         <td><span class="badge ${stCls}">${esc(l.approvalStatus)}</span>${l.approvedBy ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">By: ${esc(l.approvedBy)}</div>` : ''}</td>
-        <td>${esc(l.note || '-')}</td><td><span class="badge b-gray">${l.editCount}x</span></td><td>${act}</td>
+        <td>${esc(l.note || '-')}</td>
+        <td><span class="badge b-gray">${l.editCount}x</span></td>
+        <td>${act}</td>
       </tr>`;
-    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No handovers recorded yet.</td></tr>';
+    }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);">No organizer transfers recorded yet.</td></tr>';
 
     document.getElementById('otherFundsBody').innerHTML = funds.length ? funds.map(f => `<tr>
       <td>${esc(f.date)}</td><td><b>${esc(f.sourceName)}</b></td><td><span class="badge b-purple">${esc(f.category)}</span></td>
       <td style="color:var(--success);font-weight:800;font-size:14px;">₹${f.amount}</td><td>${esc(f.note || '-')}</td>
       <td>${esc(f.recordedBy)}${f.editCount > 0 ? ` <span style="font-size:10.5px;color:var(--muted);">(Edited ${f.editCount}x)</span>` : ''}</td>
       ${isSuper ? `<td><div class="action-group"><button class="btn btn-xs btn-warning" onclick="openEditOtherFundModal(${f.row})">✏️ Edit</button><button class="btn btn-xs btn-outline" style="color:var(--danger);" onclick="deleteRecord('Other_Funds', ${f.row}, 'khata entry')">🗑️</button></div></td>` : ''}
-    </tr>`).join('') : `<tr><td colspan="${isSuper ? 7 : 6}" style="text-align:center;color:var(--muted);">No Khata entries yet.</td></tr>`;
+    </tr>`).join('') : `<tr><td colspan="${isSuper ? 7 : 6}" style="text-align:center;color:var(--muted);">No Direct Khata entries yet.</td></tr>`;
+  }
+
+  function openPendingOrgsModal() {
+    const list = (STATE.data && STATE.data.organizerSummary) || [];
+    const isSuper = STATE.user.role === 'SUPER_ADMIN';
+    const withDue = list.filter(o => o.cashRemaining > 0 || o.pendingCount > 0 || o.pendingHandover > 0);
+    if (!withDue.length) {
+      document.getElementById('pendingOrgsBody').innerHTML = '<div style="text-align:center;padding:24px;color:var(--success);font-weight:700;">✅ All clear! No organizer has any pending due cash right now.</div>';
+    } else {
+      document.getElementById('pendingOrgsBody').innerHTML = `<div class="table-wrap"><table>
+        <thead><tr><th>Organizer</th><th>Collected Cash</th><th>Settled Fee</th><th>Cash Due (₹)</th><th>Unpaid Forms</th><th>Action</th></tr></thead>
+        <tbody>${withDue.map(o => {
+          let remBtn = '';
+          if (isSuper && o.cashRemaining > 0 && o.mobile) {
+            const msg = 'नमस्ते ' + o.organizerName + ', मैराथन में आपके पास ₹' + o.cashRemaining + ' प्रतिभागियों का कैश जमा करना बाकी है।';
+            remBtn = `<a class="btn btn-xs btn-wa" href="${buildWaLink(o.mobile, msg)}" target="_blank">💬 Remind</a>`;
+          }
+          return `<tr>
+            <td><b>${esc(o.organizerName)}</b></td>
+            <td>₹${o.cashCollected}</td>
+            <td style="color:var(--success);">₹${o.appliedParticipantFee}</td>
+            <td><span class="badge ${o.cashRemaining > 0 ? 'b-red' : 'b-green'}">₹${o.cashRemaining}</span>${o.pendingHandover > 0 ? `<div style="font-size:10.5px;color:var(--warning);">₹${o.pendingHandover} awaiting approval</div>` : ''}</td>
+            <td>${o.pendingCount} (₹${o.pendingCount * 10})</td>
+            <td><div class="action-group"><button class="btn btn-xs btn-outline" onclick="closeModal('pendingOrgsModal'); openOrgDetail('${esc(o.organizerName)}')">👁️ View</button>${remBtn}</div></td>
+          </tr>`;
+        }).join('')}</tbody></table></div>`;
+    }
+    openModal('pendingOrgsModal');
+  }
+
+  function openFundSourcesModal() {
+    const s = STATE.data.stats;
+    const logs = (STATE.data.settlements || []).filter(l => l.approvalStatus === 'Approved');
+    const funds = STATE.data.otherFunds || [];
+
+    let html = `
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead><tr><th>Fund Source (पैसा कहाँ से आया?)</th><th>Status</th><th>Amount (₹)</th></tr></thead>
+          <tbody>
+            <tr><td>📱 <b>Online UPI Participant Fees</b> (${s.onlineCount} online forms)</td><td><span class="badge b-green">With Super Admin</span></td><td><b>₹${s.onlineRevenue}</b></td></tr>
+            <tr><td>🏃 <b>Participant Cash Fees (Settled)</b></td><td><span class="badge b-green">With Super Admin</span></td><td><b>₹${s.totalApprovedParticipantHandover}</b></td></tr>
+            <tr><td>🤝 <b>Organizer Self Contributions</b> (अपने जेब से)</td><td><span class="badge b-pink">With Super Admin</span></td><td><b>₹${s.totalApprovedSelfContribution}</b></td></tr>
+            <tr><td>🎁 <b>Organizer Arranged Funds / Donations</b></td><td><span class="badge b-purple">With Super Admin</span></td><td><b>₹${s.totalApprovedArrangedFund}</b></td></tr>
+            <tr><td>📒 <b>Direct Super Admin Khata Donations</b> (${funds.length} entries)</td><td><span class="badge b-green">With Super Admin</span></td><td><b>₹${s.totalDonations}</b></td></tr>
+            <tr style="background:#f0fdf4;"><td colspan="2"><b>✅ TOTAL AVAILABLE WITH SUPER ADMIN</b></td><td><b style="color:var(--success);font-size:15px;">₹${s.superAdminAvailableFund}</b></td></tr>
+            <tr><td>⏳ <b>Participant Cash Still With Organizers</b></td><td><span class="badge b-yellow">With Organizers</span></td><td><b style="color:var(--danger);">₹${s.totalRemainingWithOrganizers}</b></td></tr>
+            <tr style="background:#eef2ff;"><td colspan="2"><b>🏆 GRAND TOTAL EVENT FUND (SUPER ADMIN + ORGANIZERS)</b></td><td><b style="color:var(--primary);font-size:16px;">₹${s.grandTotalEventFund}</b></td></tr>
+          </tbody>
+        </table>
+      </div>`;
+
+    if (logs.length) {
+      html += `<h4 style="font-size:13.5px;margin-bottom:8px;">📋 Approved Organizer Transfers Breakdown</h4>
+        <div class="table-wrap"><table><thead><tr><th>Organizer</th><th>Source</th><th>Amount</th><th>Note</th><th>Date</th></tr></thead><tbody>
+        ${logs.map(l => `<tr><td><b>${esc(l.organizerName)}</b></td><td>${sourceBadgeHtml(l.fundSource, l.isLegacySource)}</td><td style="color:var(--success);font-weight:800;">₹${l.amount}</td><td>${esc(l.note || '-')}</td><td style="font-size:11.5px;">${esc(l.date)}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    }
+
+    document.getElementById('fundSourcesBody').innerHTML = html;
+    openModal('fundSourcesModal');
+  }
+
+  function openUnpaidFormsModal() {
+    const unpaid = (STATE.data.applications || []).filter(a => a.status !== 'Payment Done' && a.status.indexOf('Rejected') !== 0);
+    if (!unpaid.length) {
+      document.getElementById('unpaidFormsBody').innerHTML = '<div style="text-align:center;padding:24px;color:var(--success);font-weight:700;">✅ No unpaid pending forms!</div>';
+    } else {
+      document.getElementById('unpaidFormsBody').innerHTML = `
+        <div style="margin-bottom:10px;font-weight:700;color:var(--danger);">Total Unpaid: ${unpaid.length} Forms = ₹${unpaid.length * 10}</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>App No</th><th>Participant</th><th>Mode / Organizer</th><th>Status</th><th>Remind</th></tr></thead>
+          <tbody>${unpaid.map(a => {
+            const msg = 'नमस्ते ' + a.pName + ', "दौड़ेगा अखता मिनी मैराथन 2027" (आवेदन संख्या: ' + a.appNo + ') के लिए आपका ₹10 प्रवेश शुल्क अभी पेंडिंग है। कृपया जल्द भुगतान पूरा करें।';
+            return `<tr>
+              <td><b>${esc(a.appNo)}</b></td>
+              <td><b>${esc(a.pName)}</b><br><span style="font-size:11px;color:var(--muted);">${esc(a.mobile)}</span></td>
+              <td>${a.isOnline ? '<span class="badge b-blue">Online UPI</span>' : '<span class="badge b-gray">Cash: ' + esc(a.organizerName || '-') + '</span>'}</td>
+              <td><span class="badge b-yellow">${esc(a.status)}</span></td>
+              <td><a class="btn btn-xs btn-wa" href="${buildWaLink(a.waMobile, msg)}" target="_blank">💬 WhatsApp</a></td>
+            </tr>`;
+          }).join('')}</tbody></table></div>`;
+    }
+    openModal('unpaidFormsModal');
   }
 
   function openOrgDetail(orgName) {
     const apps = (STATE.data.applications || []).filter(a => !a.isOnline && a.organizerName.toLowerCase() === orgName.toLowerCase());
+    const transfers = (STATE.data.settlements || []).filter(l => l.organizerName.toLowerCase() === orgName.toLowerCase());
     const o = (STATE.data.organizerSummary || []).find(x => x.organizerName.toLowerCase() === orgName.toLowerCase());
-    document.getElementById('orgDetailTitle').innerText = '💵 Cash Statement: ' + orgName;
-    document.getElementById('orgDetailSummary').innerHTML = o ? `<div style="display:flex;flex-wrap:wrap;gap:8px;"><span class="badge b-blue">Collected: ₹${o.cashCollected}</span><span class="badge b-green">Approved Given: ₹${o.cashGiven}</span>${o.pendingHandover > 0 ? `<span class="badge b-yellow">Pending: ₹${o.pendingHandover}</span>` : ''}<span class="badge ${o.cashRemaining > 0 ? 'b-red' : 'b-green'}">Due: ₹${o.cashRemaining}</span></div>` : '';
-    document.getElementById('orgDetailBody').innerHTML = apps.length ? apps.map(a => `<tr><td><b>${esc(a.appNo)}</b></td><td>${esc(a.pName)}</td><td>${esc(a.mobile)}</td><td><span class="badge ${a.status === 'Payment Done' ? 'b-green' : a.status.indexOf('Rejected') === 0 ? 'b-red' : 'b-yellow'}">${esc(a.status)}</span></td><td>₹10</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No cash entries yet.</td></tr>';
+
+    document.getElementById('orgDetailTitle').innerText = '💵 Organizer Statement: ' + orgName;
+    document.getElementById('orgDetailSummary').innerHTML = o ? `<div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <span class="badge b-blue">Participant Cash: ₹${o.cashCollected}</span>
+      <span class="badge b-green">Total Sent (Approved): ₹${o.cashGiven}</span>
+      ${o.selfContributionGiven > 0 ? `<span class="badge b-pink">Self: ₹${o.selfContributionGiven}</span>` : ''}
+      ${(o.arrangedFundGiven + o.extraCredit) > 0 ? `<span class="badge b-purple">Arranged/Extra: ₹${o.arrangedFundGiven + o.extraCredit}</span>` : ''}
+      ${o.pendingHandover > 0 ? `<span class="badge b-yellow">Pending Approval: ₹${o.pendingHandover}</span>` : ''}
+      <span class="badge ${o.cashRemaining > 0 ? 'b-red' : 'b-green'}">Remaining Due: ₹${o.cashRemaining}</span>
+    </div>` : '';
+
+    document.getElementById('orgDetailBody').innerHTML = apps.length ? apps.map(a => `<tr><td><b>${esc(a.appNo)}</b></td><td>${esc(a.pName)}</td><td>${esc(a.mobile)}</td><td><span class="badge ${a.status === 'Payment Done' ? 'b-green' : a.status.indexOf('Rejected') === 0 ? 'b-red' : 'b-yellow'}">${esc(a.status)}</span></td><td>₹10</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No participant cash entries yet.</td></tr>';
+    document.getElementById('orgTransfersBody').innerHTML = transfers.length ? transfers.map(l => `<tr><td>${esc(l.date)}</td><td>${sourceBadgeHtml(l.fundSource, l.isLegacySource)}</td><td><b>₹${l.amount}</b></td><td><span class="badge ${l.approvalStatus === 'Approved' ? 'b-green' : l.approvalStatus === 'Pending' ? 'b-yellow' : 'b-red'}">${esc(l.approvalStatus)}</span></td><td>${esc(l.note || '-')}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No transfers sent yet.</td></tr>';
     openModal('orgDetailModal');
   }
 
   function renderUsers() {
-    document.getElementById('usersTableBody').innerHTML = (STATE.data.users || []).map(u => {
-      const stCls = u.status === 'Approved' ? 'b-green' : u.status === 'Pending' ? 'b-yellow' : 'b-red', isSA = u.role === 'SUPER_ADMIN';
+    const order = { Pending: 0, Approved: 1, Dismissed: 2 };
+    const sorted = (STATE.data.users || []).slice().sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+
+    document.getElementById('usersTableBody').innerHTML = sorted.map(u => {
+      const isPending = u.status === 'Pending', isSA = u.role === 'SUPER_ADMIN';
+      const stCls = u.status === 'Approved' ? 'b-green' : isPending ? 'b-yellow' : 'b-red';
+      const credText = 'Portal Login — User ID: ' + u.userId + ' | Password: ' + u.password;
+      const waCredMsg = 'नमस्ते ' + u.fullName + ',\nआपका Akhta Mini Marathon 2027 Portal अकाउंट Approved हो गया है!\n\nUser ID: ' + u.userId + '\nPassword: ' + u.password + '\n\nअब आप पोर्टल में लॉगिन कर सकते हैं।';
+
       let ctrl = '<div class="action-group">';
       if (!isSA) {
         if (u.status !== 'Approved') ctrl += `<button class="btn btn-xs btn-success" onclick="changeUserStatus('${esc(u.userId)}','Approved')">✅ Approve</button>`;
         if (u.status !== 'Dismissed') ctrl += `<button class="btn btn-xs btn-danger" onclick="changeUserStatus('${esc(u.userId)}','Dismissed')">🚫 Dismiss</button>`;
       }
-      ctrl += `<button class="btn btn-xs btn-warning" onclick="openResetPassModal('${esc(u.userId)}','${esc(u.fullName)}')">🔑 Reset</button></div>`;
-      return `<tr><td><b>${esc(u.fullName)}</b><br><span style="font-size:11.5px;color:var(--muted);">${esc(u.mobile)}</span></td><td><code>${esc(u.userId)}</code></td><td><b>${esc(u.password)}</b></td><td><span class="badge ${isSA ? 'b-blue' : 'b-gray'}">${esc(u.role)}</span> <span class="badge ${stCls}">${esc(u.status)}</span></td><td>${esc(u.lastLogin)}<br><span style="font-size:11px;color:var(--muted);">Logins: ${u.loginCount}</span></td><td>${ctrl}</td></tr>`;
+      ctrl += `<button class="btn btn-xs btn-warning" onclick="openResetPassModal('${esc(u.userId)}','${esc(u.fullName)}')">🔑 Reset</button>`;
+      ctrl += `<button class="btn btn-xs btn-outline" onclick="copyText('${esc(credText)}')">📋 Copy</button>`;
+      if (u.mobile && !isSA) ctrl += `<a class="btn btn-xs btn-wa" href="${buildWaLink(u.mobile, waCredMsg)}" target="_blank">💬 Send</a>`;
+      ctrl += '</div>';
+
+      return `<tr class="${isPending ? 'row-pending' : ''}">
+        <td><b>${esc(u.fullName)}</b><br><span style="font-size:11.5px;color:var(--muted);">${esc(u.mobile)}</span></td>
+        <td><code>${esc(u.userId)}</code></td>
+        <td><b style="color:var(--dark);">${esc(u.password)}</b></td>
+        <td><span class="badge ${isSA ? 'b-blue' : 'b-gray'}">${esc(u.role)}</span> <span class="badge ${stCls}">${esc(u.status)}</span></td>
+        <td>${esc(u.lastLogin)}<br><span style="font-size:11px;color:var(--muted);">Logins: ${u.loginCount}</span></td>
+        <td>${ctrl}</td>
+      </tr>`;
     }).join('');
   }
 
@@ -963,12 +1295,13 @@
     } catch (err) { showToast('Error: ' + err.message, true); } finally { setLoader(false); }
   }
 
-  function openSettleModal(orgName) {
-    const isSuper = STATE.user.role === 'SUPER_ADMIN';
+  function openSettleModal() {
     document.getElementById('settleEditRow').value = '';
-    document.getElementById('settleModalTitle').innerText = isSuper ? '🤝 Record Cash from Organizer' : '💸 Submit Cash Given to Super Admin';
-    document.getElementById('settleModalSub').innerText = isSuper ? 'Instantly Approved & visible to all.' : 'Requires Super Admin approval before appearing to all organizers.';
-    const inp = document.getElementById('settleOrgName'); inp.value = isSuper ? (orgName || '') : STATE.user.fullName; inp.readOnly = !isSuper;
+    document.getElementById('settleModalTitle').innerText = '💸 Send Money / Fund to Super Admin';
+    document.getElementById('settleModalSub').innerText = 'Select where this money came from. It will be added once Super Admin approves it.';
+    const inp = document.getElementById('settleOrgName');
+    inp.value = STATE.user.fullName; inp.readOnly = true;
+    document.getElementById('settleFundSource').value = 'Participant Fee';
     document.getElementById('settleAmount').value = ''; document.getElementById('settleNote').value = '';
     openModal('settleModal');
   }
@@ -977,21 +1310,31 @@
     const item = (STATE.data.settlements || []).find(x => x.row === row); if (!item) return;
     const isSuper = STATE.user.role === 'SUPER_ADMIN';
     document.getElementById('settleEditRow').value = row;
-    document.getElementById('settleModalTitle').innerText = '✏️ Edit Cash Handover';
-    document.getElementById('settleModalSub').innerText = isSuper ? 'Super Admin can edit unlimited times.' : 'Max 1 edit allowed. Requires Super Admin approval again.';
+    document.getElementById('settleModalTitle').innerText = '✏️ Edit Transfer Entry';
+    document.getElementById('settleModalSub').innerText = isSuper
+      ? 'Super Admin can edit unlimited times (Amount, Source, Organizer, Note).'
+      : 'Max 1 edit allowed. Editing sends it back to Super Admin for approval.';
     const inp = document.getElementById('settleOrgName'); inp.value = item.organizerName; inp.readOnly = !isSuper;
+    document.getElementById('settleFundSource').value = item.fundSource || 'Participant Fee';
     document.getElementById('settleAmount').value = item.amount; document.getElementById('settleNote').value = item.note || '';
     openModal('settleModal');
   }
 
   async function confirmSettlement() {
-    const editRow = document.getElementById('settleEditRow').value, organizerName = document.getElementById('settleOrgName').value.trim();
-    const amount = document.getElementById('settleAmount').value.trim(), note = document.getElementById('settleNote').value.trim();
-    if (!organizerName || !amount || Number(amount) <= 0) { showToast('Enter valid Organizer Name & Amount.', true); return; }
+    const editRow = document.getElementById('settleEditRow').value;
+    const organizerName = document.getElementById('settleOrgName').value.trim();
+    const fundSource = document.getElementById('settleFundSource').value;
+    const amount = document.getElementById('settleAmount').value.trim();
+    const note = document.getElementById('settleNote').value.trim();
+    if (!organizerName || !amount || Number(amount) <= 0) { showToast('Enter valid Amount.', true); return; }
     closeModal('settleModal'); setLoader(true);
     try {
-      const payload = editRow ? { apiAction: 'editCashSettlement', token: STATE.token, row: editRow, organizerName, amount, note } : { apiAction: 'recordCashSettlement', token: STATE.token, organizerName, amount, note };
-      const res = await apiCall(payload); showToast(res.message, res.status !== 'success'); if (res.status === 'success') await loadDashboard();
+      const payload = editRow
+        ? { apiAction: 'editCashSettlement', token: STATE.token, row: editRow, organizerName, fundSource, amount, note }
+        : { apiAction: 'recordCashSettlement', token: STATE.token, organizerName, fundSource, amount, note };
+      const res = await apiCall(payload);
+      showToast(res.message, res.status !== 'success');
+      if (res.status === 'success') await loadDashboard();
     } catch (err) { showToast('Error: ' + err.message, true); } finally { setLoader(false); }
   }
 
@@ -999,7 +1342,7 @@
     const item = (STATE.data.settlements || []).find(x => x.row === row); if (!item) return;
     let remark = '';
     if (decision === 'Rejected') { remark = prompt('Reason for rejecting ₹' + item.amount + ' from ' + item.organizerName + ':', 'Not received yet'); if (remark === null) return; }
-    else if (!confirm('Approve ₹' + item.amount + ' received from ' + item.organizerName + '?')) return;
+    else if (!confirm('Approve ₹' + item.amount + ' (' + item.fundSource + ') received from ' + item.organizerName + '?')) return;
     setLoader(true);
     try { const res = await apiCall({ apiAction: 'approveRejectSettlement', token: STATE.token, row, decision, remark }); showToast(res.message, res.status !== 'success'); if (res.status === 'success') await loadDashboard(); }
     catch (err) { showToast('Error: ' + err.message, true); } finally { setLoader(false); }
@@ -1099,9 +1442,15 @@
   }
 
   function exportLedgerCSV() {
-    const rows = [['Organizer', 'Paid Forms', 'Collected (INR)', 'Approved Given (INR)', 'Remaining Due (INR)']];
-    (STATE.data.organizerSummary || []).forEach(o => rows.push([o.organizerName, o.paidCount, o.cashCollected, o.cashGiven, o.cashRemaining]));
+    const rows = [['Organizer', 'Paid Forms', 'Participant Cash (INR)', 'Unpaid Forms', 'Total Approved Sent (INR)', 'Self Contribution', 'Arranged/Extra', 'Remaining Due (INR)']];
+    (STATE.data.organizerSummary || []).forEach(o => rows.push([o.organizerName, o.paidCount, o.cashCollected, o.pendingCount, o.cashGiven, o.selfContributionGiven, (o.arrangedFundGiven + o.extraCredit), o.cashRemaining]));
     downloadCSV('Marathon_Organizer_Ledger_2027.csv', rows);
+  }
+
+  function exportTransfersCSV() {
+    const rows = [['Date', 'Organizer', 'Amount (INR)', 'Fund Source', 'Status', 'Approved By', 'Note', 'Edits']];
+    (STATE.data.settlements || []).forEach(l => rows.push([l.date, l.organizerName, l.amount, l.fundSource, l.approvalStatus, l.approvedBy, l.note, l.editCount]));
+    downloadCSV('Marathon_Fund_Transfers_2027.csv', rows);
   }
 
   (async function init() {
