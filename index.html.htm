@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>दौड़ेगा अखता मिनी मैराथन 2027 - Admin & Organizer Portal</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --success: #15803d;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Auth Screen */
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); }
+    .auth-card { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.28); }
+    .auth-logo { text-align: center; margin-bottom: 18px; }
+    .auth-logo h1 { font-size: 20px; color: #0f172a; margin-bottom: 4px; }
+    .auth-logo p { font-size: 13px; color: var(--muted); }
+    .auth-tabs { display: flex; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 18px; }
+    .auth-tab { flex: 1; text-align: center; padding: 9px; font-size: 13.5px; font-weight: 600; border: none; background: transparent; cursor: pointer; border-radius: 8px; color: var(--muted); }
+    .auth-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; transition: 0.15s; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-wa { background: #25D366; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid #cbd5e1; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .link-btn { background: none; border: none; color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+    .alert-box { padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; line-height: 1.5; display: none; }
+    .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+
+    /* Dashboard Layout */
+    #dashboardScreen { display: none; }
+    .topbar { background: #0f172a; color: #fff; padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 50; }
+    .topbar-left h2 { font-size: 16px; }
+    .topbar-left span { font-size: 12px; color: #cbd5e1; }
+    .role-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; margin-left: 6px; }
+    .role-super { background: #f59e0b; color: #000; }
+    .role-org { background: #38bdf8; color: #000; }
+
+    .nav-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; gap: 8px; overflow-x: auto; }
+    .nav-btn { padding: 8px 14px; border: none; background: #f1f5f9; color: #334155; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+
+    .container { max-width: 1250px; margin: 0 auto; padding: 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--text); }
+    .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-title { font-size: 16px; font-weight: 700; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .filters input, .filters select { padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
+    .filters input { flex: 1; min-width: 180px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 9px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-yellow { background: #fef3c7; color: #92400e; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-gray { background: #e2e8f0; color: #334155; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+
+    /* Modals */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 420px; background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+    .modal h3 { font-size: 17px; margin-bottom: 10px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+    .loader-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.75); display: none; align-items: center; justify-content: center; z-index: 300; font-weight: 700; font-size: 16px; color: var(--primary); }
+    .loader-overlay.open { display: flex; }
+  </style>
+</head>
+<body>
+
+<div id="loader" class="loader-overlay">⏳ डेटा लोड हो रहा है... कृपया प्रतीक्षा करें</div>
+
+<!-- ==================== 1. LOGIN & SIGNUP SCREEN ==================== -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>🏃 दौड़ेगा अखता मिनी मैराथन 2027</h1>
+      <p>सुपर एडमिन एवं ऑर्गेनाइज़र लॉगिन पोर्टल</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">लॉगिन (Login)</button>
+      <button class="auth-tab" id="tabSignupBtn" onclick="switchAuthTab('signup')">नया ऑर्गेनाइज़र बनें</button>
+    </div>
+
+    <div id="authAlert" class="alert-box"></div>
+
+    <!-- Login Form -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>यूजर आईडी (User ID)</label>
+        <input type="text" id="loginUserId" placeholder="अपनी User ID डालें" required />
+      </div>
+      <div class="form-group">
+        <label>पासवर्ड (Password)</label>
+        <input type="password" id="loginPassword" placeholder="अपना पासवर्ड डालें" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">🔐 लॉगिन करें</button>
+      <div style="text-align:center; margin-top:12px;">
+        <button type="button" class="link-btn" onclick="openForgotModal()">पासवर्ड भूल गए? (Forgot Password)</button>
+      </div>
+    </form>
+
+    <!-- Signup Form -->
+    <form id="signupForm" style="display:none;" onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label>पूरा नाम (Organizer Name)</label>
+        <input type="text" id="regName" placeholder="जैसे: Azhar Ali" required />
+        <div class="hint">वही नाम डालें जो मैराथन फॉर्म की Cash Organizer लिस्ट में है।</div>
+      </div>
+      <div class="form-group">
+        <label>मोबाइल नंबर (WhatsApp)</label>
+        <input type="tel" id="regMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required />
+      </div>
+      <div class="form-group">
+        <label>नई यूजर आईडी चुनें (User ID)</label>
+        <input type="text" id="regUserId" placeholder="बिना स्पेस के, जैसे: azhar01" required />
+      </div>
+      <div class="form-group">
+        <label>अपना पासवर्ड बनाएँ (Password)</label>
+        <input type="password" id="regPassword" minlength="4" placeholder="कम से कम 4 अक्षर" required />
+      </div>
+      <button type="submit" class="btn btn-success btn-block" id="signupSubmitBtn">📝 रजिस्ट्रेशन करें (Approval के लिए भेजें)</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== 2. MAIN DASHBOARD ==================== -->
+<div id="dashboardScreen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2>🏃 मैराथन मैनेजमेंट डैशबोर्ड</h2>
+      <span id="userWelcomeText"></span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-sm btn-outline" onclick="loadDashboard()">🔄 रिफ्रेश</button>
+      <button class="btn btn-sm btn-danger" onclick="logout()">🚪 लॉगआउट</button>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn active" onclick="showSection('secOverview', this)">📊 डैशबोर्ड सारांश</button>
+    <button class="nav-btn" onclick="showSection('secParticipants', this)">📋 प्रतिभागी एवं पेमेंट</button>
+    <button class="nav-btn" onclick="showSection('secHisab', this)">💰 ऑर्गेनाइज़र कैश हिसाब</button>
+    <button class="nav-btn" id="navSuperAdmin" style="display:none;" onclick="showSection('secSuperAdmin', this)">👑 सुपर एडमिन पैनल</button>
+  </div>
+
+  <div class="container">
+
+    <!-- SECTION 1: OVERVIEW -->
+    <div id="secOverview" class="section active">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">💳 पेमेंट स्रोत विवरण (कहाँ से कितना आया)</div>
+          <div id="paymentSourceBox"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">👥 यूज़र और लॉगिन एक्टिविटी सारांश</div>
+          <div id="userActivitySummary"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: PARTICIPANTS & ACCEPT PAYMENT -->
+    <div id="secParticipants" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 सभी प्रतिभागियों की सूची</div>
+          <div id="orgCashHint" style="font-size:12.5px; color:var(--primary); font-weight:600;"></div>
+        </div>
+
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="🔍 नाम, मोबाइल, App No या ऑर्गेनाइज़र खोजें..." oninput="renderApplications()" />
+          <select id="filterStatus" onchange="renderApplications()">
+            <option value="ALL">सभी स्टेटस</option>
+            <option value="PENDING">Payment Pending / Verify</option>
+            <option value="DONE">Payment Done</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+          <select id="filterMode" onchange="renderApplications()">
+            <option value="ALL">सभी मोड (Online + Cash)</option>
+            <option value="ONLINE">केवल Online</option>
+            <option value="CASH">केवल Cash (Offline)</option>
+            <option value="MY_CASH">केवल मेरे नाम का Cash</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>App No / दिनांक</th>
+                <th>प्रतिभागी व पिता</th>
+                <th>मोबाइल</th>
+                <th>मोड / ऑर्गेनाइज़र</th>
+                <th>स्टेटस</th>
+                <th>दस्तावेज़</th>
+                <th>एक्शन</th>
+              </tr>
+            </thead>
+            <tbody id="appsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: ORGANIZER CASH HISAB -->
+    <div id="secHisab" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💰 ऑर्गेनाइज़र कैश हिसाब (किसने कितना दिया / कितना बाकी है)</div>
+          <button class="btn btn-sm btn-primary" id="btnOpenSettle" style="display:none;" onclick="openSettleModal('')">➕ जमा पैसा एंट्री करें</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ऑर्गेनाइज़र का नाम</th>
+                <th>स्वीकृत Cash (संख्या)</th>
+                <th>कुल Cash प्राप्त (₹)</th>
+                <th>पेंडिंग Cash (₹)</th>
+                <th>सुपर एडमिन को दिया (₹)</th>
+                <th>अभी बाकी (₹)</th>
+                <th id="hisabActionCol" style="display:none;">एक्शन</th>
+              </tr>
+            </thead>
+            <tbody id="hisabTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">🧾 जमा किए गए पैसे का इतिहास (Settlement Log)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>दिनांक</th>
+                <th>ऑर्गेनाइज़र</th>
+                <th>जमा राशि (₹)</th>
+                <th>नोट / विवरण</th>
+                <th>रिसीव किया</th>
+              </tr>
+            </thead>
+            <tbody id="settleLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: SUPER ADMIN PANEL -->
+    <div id="secSuperAdmin" class="section">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">➕ नया ऑर्गेनाइज़र बनाएँ (सीधे Approved बनेगा)</div>
+        <form onsubmit="handleAdminCreateUser(event)" class="grid-2">
+          <div class="form-group">
+            <label>ऑर्गेनाइज़र का पूरा नाम</label>
+            <input type="text" id="newOrgName" placeholder="जैसे: Md Masum" required />
+          </div>
+          <div class="form-group">
+            <label>मोबाइल नंबर</label>
+            <input type="tel" id="newOrgMobile" maxlength="10" placeholder="10 अंकों का नंबर" required />
+          </div>
+          <div class="form-group">
+            <label>यूजर आईडी (User ID)</label>
+            <input type="text" id="newOrgUserId" placeholder="जैसे: masum01" required />
+          </div>
+          <div class="form-group">
+            <label>पासवर्ड (Password)</label>
+            <input type="text" id="newOrgPass" minlength="4" placeholder="पासवर्ड डालें" required />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary">✅ ऑर्गेनाइज़र बनाएँ</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">👥 सभी यूज़र्स, पासवर्ड और लॉगिन स्टेटस</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>नाम / मोबाइल</th>
+                <th>User ID</th>
+                <th>Password</th>
+                <th>रोल / स्टेटस</th>
+                <th>लास्ट लॉगिन (कितनी बार)</th>
+                <th>कंट्रोल (Approve / Dismiss / Reset)</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Forgot Password Modal -->
+<div id="forgotModal" class="modal-bg">
+  <div class="modal">
+    <h3>🔑 पासवर्ड रिसेट सूचना</h3>
+    <p style="font-size:13.5px; line-height:1.6; color:#334155;">
+      सुरक्षा कारणों से पासवर्ड खुद से रिसेट नहीं किया जा सकता। नया पासवर्ड प्राप्त करने के लिए कृपया सुपर एडमिन से संपर्क करें:
+    </p>
+    <div id="forgotAdminInfo" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px; margin:12px 0; font-size:14px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('forgotModal')">बंद करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment / Reject Success Modal -->
+<div id="resultModal" class="modal-bg">
+  <div class="modal">
+    <h3 id="resultModalTitle">✅ सफल</h3>
+    <div id="resultModalBody" style="font-size:14px; line-height:1.6; margin:10px 0;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('resultModal')">बंद करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Form Modal (Super Admin) -->
+<div id="rejectModal" class="modal-bg">
+  <div class="modal">
+    <h3>❌ फॉर्म रिजेक्ट करें (री-अप्लाई टोकन बनेगा)</h3>
+    <p id="rejectApplicantLabel" style="font-size:13px; color:#475569; margin-bottom:10px;"></p>
+    <input type="hidden" id="rejectRowNum" />
+    <div class="form-group">
+      <label>रिजेक्शन का कारण चुनें</label>
+      <select id="rejectReasonSelect" onchange="toggleRejectCustom()">
+        <option value="गलत / अस्पष्ट हस्ताक्षर (Invalid Signature)">गलत / अस्पष्ट हस्ताक्षर (Invalid Signature)</option>
+        <option value="गलत / अस्पष्ट पासपोर्ट फोटो (Invalid Photo)">गलत / अस्पष्ट पासपोर्ट फोटो (Invalid Photo)</option>
+        <option value="अधूरी या गलत जानकारी (Incomplete Details)">अधूरी या गलत जानकारी (Incomplete Details)</option>
+        <option value="गलत जन्म तिथि (Invalid DOB)">गलत जन्म तिथि (Invalid DOB)</option>
+        <option value="OTHER">अन्य कारण (नीचे लिखें)</option>
+      </select>
+    </div>
+    <div class="form-group" id="rejectCustomWrap" style="display:none;">
+      <label>कारण लिखें</label>
+      <input type="text" id="rejectCustomText" placeholder="रिजेक्शन का कारण लिखें..." />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('rejectModal')">रद्द करें</button>
+      <button class="btn btn-danger" onclick="confirmReject()">❌ रिजेक्ट करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settlement Modal (Super Admin) -->
+<div id="settleModal" class="modal-bg">
+  <div class="modal">
+    <h3>💰 ऑर्गेनाइज़र कैश जमा एंट्री</h3>
+    <div class="form-group">
+      <label>ऑर्गेनाइज़र का नाम</label>
+      <input type="text" id="settleOrgName" placeholder="ऑर्गेनाइज़र का नाम" required />
+    </div>
+    <div class="form-group">
+      <label>प्राप्त राशि (₹ में)</label>
+      <input type="number" id="settleAmount" min="1" placeholder="जैसे: 100" required />
+    </div>
+    <div class="form-group">
+      <label>विवरण / नोट (वैकल्पिक)</label>
+      <input type="text" id="settleNote" placeholder="जैसे: कैश हाथ में लिया / UPI प्राप्त" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('settleModal')">रद्द करें</button>
+      <button class="btn btn-success" onclick="confirmSettlement()">✅ सेव करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Password Modal (Super Admin) -->
+<div id="resetPassModal" class="modal-bg">
+  <div class="modal">
+    <h3>🔑 पासवर्ड रिसेट करें</h3>
+    <p id="resetPassLabel" style="font-size:13.5px; margin-bottom:10px; color:#334155;"></p>
+    <input type="hidden" id="resetTargetUid" />
+    <div class="form-group">
+      <label>नया पासवर्ड डालें</label>
+      <input type="text" id="resetNewPassword" placeholder="कम से कम 4 अक्षर" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('resetPassModal')">रद्द करें</button>
+      <button class="btn btn-primary" onclick="confirmResetPassword()">✅ पासवर्ड बदलें</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =====================================================================
+  // यहाँ अपना Google Apps Script का Web App URL पेस्ट करें!
+  // =====================================================================
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWR_3L7IrCrqdS7UUL1rvFUQLaMSuUeelGZFSWdERk0-89RTG-efQoBRnPGbVOwGJ4AA/exec';
+
+  let STATE = {
+    token: localStorage.getItem('marathon_token') || '',
+    user: JSON.parse(localStorage.getItem('marathon_user') || 'null'),
+    superAdminName: 'Md Tabish Aqubal',
+    superAdminMobile: '7562033176',
+    data: null
+  };
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function setLoader(show) {
+    document.getElementById('loader').classList.toggle('open', !!show);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function buildWaLink(mobile, text) {
+    let m = String(mobile || '').replace(/\D/g, '');
+    if (m.length === 10) m = '91' + m;
+    return 'https://wa.me/' + m + '?text=' + encodeURIComponent(text);
+  }
+
+  async function apiCall(payload) {
+    if (!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0) {
+      throw new Error('कृपया index.html में SCRIPT_URL के अंदर अपना Google Apps Script Web App URL डालें!');
+    }
+    const resp = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return await resp.json();
+  }
+
+  function showAuthAlert(type, htmlContent) {
+    const box = document.getElementById('authAlert');
+    box.className = 'alert-box ' + (type === 'success' ? 'alert-success' : type === 'warn' ? 'alert-warn' : 'alert-error');
+    box.innerHTML = htmlContent;
+    box.style.display = 'block';
+  }
+
+  function hideAuthAlert() {
+    document.getElementById('authAlert').style.display = 'none';
+  }
+
+  function switchAuthTab(tab) {
+    hideAuthAlert();
+    document.getElementById('tabLoginBtn').classList.toggle('active', tab === 'login');
+    document.getElementById('tabSignupBtn').classList.toggle('active', tab === 'signup');
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+  }
+
+  function openForgotModal() {
+    const waUrl = buildWaLink(STATE.superAdminMobile, 'नमस्ते ' + STATE.superAdminName + ', मैं मैराथन ऑर्गेनाइज़र पोर्टल का पासवर्ड भूल गया हूँ। कृपया मेरा पासवर्ड रिसेट कर दीजिए।');
+    document.getElementById('forgotAdminInfo').innerHTML =
+      '<b>सुपर एडमिन:</b> ' + esc(STATE.superAdminName) + '<br>' +
+      '<b>मोबाइल नंबर:</b> ' + esc(STATE.superAdminMobile) + '<br><br>' +
+      '<a class="btn btn-wa btn-block" href="' + waUrl + '" target="_blank">💬 WhatsApp पर पासवर्ड रिसेट के लिए मैसेज करें</a>';
+    openModal('forgotModal');
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    hideAuthAlert();
+    const userId = document.getElementById('loginUserId').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+
+    setLoader(true);
+    try {
+      const res = await apiCall({ apiAction: 'login', userId, password });
+      if (res.superAdminName) STATE.superAdminName = res.superAdminName;
+      if (res.superAdminMobile) STATE.superAdminMobile = res.superAdminMobile;
+
+      if (res.status === 'success') {
+        STATE.token = res.token;
+        STATE.user = res.user;
+        localStorage.setItem('marathon_token', res.token);
+        localStorage.setItem('marathon_user', JSON.stringify(res.user));
+        enterDashboard();
+      } else if (res.status === 'pending_approval' || res.status === 'dismissed') {
+        const waUrl = buildWaLink(STATE.superAdminMobile, 'नमस्ते ' + STATE.superAdminName + ', मेरी User ID (' + userId + ') को मैराथन पोर्टल में Approve कर दीजिए।');
+        showAuthAlert('warn',
+          '<b>⚠️ ' + esc(res.message) + '</b><br>' +
+          'सुपर एडमिन संपर्क: <b>' + esc(STATE.superAdminMobile) + '</b><br><br>' +
+          '<a class="btn btn-wa btn-sm" href="' + waUrl + '" target="_blank">💬 WhatsApp पर अप्रूव करवाएँ</a>'
+        );
+      } else {
+        showAuthAlert('error', esc(res.message || 'लॉगिन असफल रहा।'));
+      }
+    } catch (err) {
+      showAuthAlert('error', esc(err.message));
+    } finally {
+      setLoader(false);
+    }
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    hideAuthAlert();
+    const fullName = document.getElementById('regName').value.trim();
+    const mobile = document.getElementById('regMobile').value.trim();
+    const userId = document.getElementById('regUserId').value.trim();
+    const password = document.getElementById('regPassword').value.trim();
+
+    setLoader(true);
+    try {
+      const res = await apiCall({ apiAction: 'register', fullName, mobile, userId, password });
+      if (res.superAdminName) STATE.superAdminName = res.superAdminName;
+      if (res.superAdminMobile) STATE.superAdminMobile = res.superAdminMobile;
+
+      if (res.status === 'success') {
+        const waUrl = buildWaLink(STATE.superAdminMobile, 'नमस्ते ' + STATE.superAdminName + ', मैंने मैराथन ऑर्गेनाइज़र पोर्टल पर रजिस्ट्रेशन किया है।\nनाम: ' + fullName + '\nUser ID: ' + userId + '\nकृपया मेरा अकाउंट Approve कर दें।');
+        showAuthAlert('success',
+          '<b>✅ ' + esc(res.message) + '</b><br>' +
+          'सुपर एडमिन नंबर: <b>' + esc(STATE.superAdminMobile) + '</b><br><br>' +
+          '<a class="btn btn-wa btn-sm" href="' + waUrl + '" target="_blank">💬 WhatsApp पर अप्रूवल रिक्वेस्ट भेजें</a>'
+        );
+        document.getElementById('signupForm').reset();
+      } else {
+        showAuthAlert('error', esc(res.message || 'रजिस्ट्रेशन असफल।'));
+      }
+    } catch (err) {
+      showAuthAlert('error', esc(err.message));
+    } finally {
+      setLoader(false);
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('marathon_token');
+    localStorage.removeItem('marathon_user');
+    STATE.token = '';
+    STATE.user = null;
+    STATE.data = null;
+    document.getElementById('dashboardScreen').style.display = 'none';
+    document.getElementById('authScreen').style.display = 'flex';
+  }
+
+  function showSection(secId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(secId).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function enterDashboard() {
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('dashboardScreen').style.display = 'block';
+
+    const isSuper = STATE.user && STATE.user.role === 'SUPER_ADMIN';
+    document.getElementById('userWelcomeText').innerHTML =
+      esc(STATE.user.fullName) + ' (' + esc(STATE.user.userId) + ')' +
+      (isSuper ? '<span class="role-badge role-super">SUPER ADMIN</span>' : '<span class="role-badge role-org">ORGANIZER</span>');
+
+    document.getElementById('navSuperAdmin').style.display = isSuper ? 'inline-block' : 'none';
+    document.getElementById('btnOpenSettle').style.display = isSuper ? 'inline-flex' : 'none';
+    document.getElementById('hisabActionCol').style.display = isSuper ? 'table-cell' : 'none';
+    document.getElementById('orgCashHint').innerText = isSuper
+      ? 'सुपर एडमिन: आप किसी भी पेमेंट को Accept या Reject कर सकते हैं।'
+      : 'ऑर्गेनाइज़र: आप अपने नाम (' + STATE.user.fullName + ') के Cash पेमेंट सीधे Accept कर सकते हैं।';
+
+    loadDashboard();
+  }
+
+  async function loadDashboard() {
+    setLoader(true);
+    try {
+      const res = await apiCall({ apiAction: 'getDashboardData', token: STATE.token });
+      if (res.status === 'unauthorized') {
+        alert(res.message);
+        logout();
+        return;
+      }
+      if (res.status !== 'success') {
+        alert(res.message || 'डेटा लोड करने में समस्या आई।');
+        return;
+      }
+      STATE.data = res;
+      renderOverview();
+      renderApplications();
+      renderHisab();
+      if (STATE.user.role === 'SUPER_ADMIN') {
+        renderUsers();
+      }
+    } catch (err) {
+      alert('कनेक्शन एरर: ' + err.message);
+    } finally {
+      setLoader(false);
+    }
+  }
+
+  function renderOverview() {
+    const s = STATE.data.stats;
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card"><div class="stat-label">कुल आवेदन (Total Forms)</div><div class="stat-val">${s.totalApplications}</div><div class="stat-sub">ऑनलाइन: ${s.onlineCount} | कैश: ${s.cashCount}</div></div>
+      <div class="stat-card"><div class="stat-label">कुल पेमेंट प्राप्त (₹)</div><div class="stat-val" style="color:var(--success)">₹${s.totalRevenue}</div><div class="stat-sub">स्वीकृत आवेदन: ${s.paidCount}</div></div>
+      <div class="stat-card"><div class="stat-label">पेमेंट पेंडिंग</div><div class="stat-val" style="color:var(--warning)">${s.pendingCount}</div><div class="stat-sub">सत्यापन बाकी है</div></div>
+      <div class="stat-card"><div class="stat-label">रिजेक्टेड आवेदन</div><div class="stat-val" style="color:var(--danger)">${s.rejectedCount}</div><div class="stat-sub">री-अप्लाई टोकन जारी</div></div>
+      <div class="stat-card"><div class="stat-label">लॉगिन किए गए यूज़र</div><div class="stat-val" style="color:var(--primary)">${s.loggedInUsersCount} / ${s.totalUsers}</div><div class="stat-sub">Pending Approval: ${s.pendingUsers}</div></div>
+    `;
+
+    document.getElementById('paymentSourceBox').innerHTML = `
+      <table>
+        <tr><td><b>ऑनलाइन (UPI) से प्राप्त</b></td><td><b>₹${s.onlineRevenue}</b> (${s.onlineRevenue / 10} प्रतिभागी)</td></tr>
+        <tr><td><b>ऑफलाइन (Cash) से प्राप्त</b></td><td><b>₹${s.cashRevenue}</b> (${s.cashRevenue / 10} प्रतिभागी)</td></tr>
+        <tr style="background:#f0fdf4;"><td><b>कुल प्राप्त राशि</b></td><td><b style="color:var(--success)">₹${s.totalRevenue}</b></td></tr>
+      </table>
+    `;
+
+    document.getElementById('userActivitySummary').innerHTML = `
+      <table>
+        <tr><td>कुल रजिस्टर्ड यूज़र (Admin + Organizers)</td><td><b>${s.totalUsers}</b></td></tr>
+        <tr><td>Approved (एक्टिव) यूज़र</td><td><b style="color:var(--success)">${s.approvedUsers}</b></td></tr>
+        <tr><td>Approval के लिए पेंडिंग यूज़र</td><td><b style="color:var(--warning)">${s.pendingUsers}</b></td></tr>
+        <tr><td>कम से कम 1 बार लॉगिन कर चुके यूज़र</td><td><b style="color:var(--primary)">${s.loggedInUsersCount}</b></td></tr>
+      </table>
+    `;
+  }
+
+  function renderApplications() {
+    const apps = (STATE.data && STATE.data.applications) || [];
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const fStatus = document.getElementById('filterStatus').value;
+    const fMode = document.getElementById('filterMode').value;
+    const isSuper = STATE.user.role === 'SUPER_ADMIN';
+    const myName = STATE.user.fullName.toLowerCase();
+
+    const filtered = apps.filter(a => {
+      if (q) {
+        const hay = (a.pName + ' ' + a.fName + ' ' + a.mobile + ' ' + a.appNo + ' ' + a.organizerName + ' ' + a.utr).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      if (fStatus === 'DONE' && a.status !== 'Payment Done') return false;
+      if (fStatus === 'REJECTED' && a.status.indexOf('Rejected') !== 0) return false;
+      if (fStatus === 'PENDING' && (a.status === 'Payment Done' || a.status.indexOf('Rejected') === 0)) return false;
+
+      if (fMode === 'ONLINE' && !a.isOnline) return false;
+      if (fMode === 'CASH' && a.isOnline) return false;
+      if (fMode === 'MY_CASH' && (a.isOnline || a.organizerName.toLowerCase() !== myName)) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById('appsTableBody');
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--muted);">कोई आवेदन नहीं मिला।</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(a => {
+      let badgeCls = 'b-yellow';
+      if (a.status === 'Payment Done') badgeCls = 'b-green';
+      else if (a.status.indexOf('Rejected') === 0) badgeCls = 'b-red';
+
+      const canOrgAccept = !isSuper && !a.isOnline && a.organizerName.toLowerCase() === myName && a.status !== 'Payment Done' && a.status.indexOf('Rejected') !== 0;
+      const canSuperAccept = isSuper && a.status !== 'Payment Done';
+      const canSuperReject = isSuper && a.status.indexOf('Rejected') !== 0;
+
+      let docsHtml = '';
+      if (a.pdfUrl && a.pdfUrl.indexOf('http') === 0) docsHtml += `<a href="${esc(a.pdfUrl)}" target="_blank">📄 Form</a> `;
+      if (a.screenshotUrl && a.screenshotUrl.indexOf('http') === 0) docsHtml += `<a href="${esc(a.screenshotUrl)}" target="_blank">🖼️ Pay</a> `;
+      if (a.receiptUrl && a.receiptUrl.indexOf('http') === 0) docsHtml += `<a href="${esc(a.receiptUrl)}" target="_blank" style="color:var(--success);font-weight:700;">✅ Receipt</a>`;
+
+      let actionsHtml = '';
+      if (canSuperAccept || canOrgAccept) {
+        actionsHtml += `<button class="btn btn-sm btn-success" onclick="acceptAppPayment(${a.row}, '${esc(a.pName)}')">✅ Accept</button> `;
+      }
+      if (canSuperReject) {
+        actionsHtml += `<button class="btn btn-sm btn-danger" onclick="openRejectModal(${a.row}, '${esc(a.pName)}')">❌ Reject</button>`;
+      }
+      if (a.status === 'Payment Done' && a.receiptUrl) {
+        const waMsg = 'नमस्ते ' + a.pName + ', "दौड़ेगा अखता मिनी मैराथन 2027" (आवेदन संख्या: ' + a.appNo + ') के लिए आपका ₹10 पेमेंट स्वीकार हो गया है। रसीद: ' + a.receiptUrl;
+        actionsHtml += `<a class="btn btn-sm btn-wa" href="${buildWaLink(a.waMobile, waMsg)}" target="_blank">💬 रसीद</a>`;
+      }
+
+      return `
+        <tr>
+          <td><b>${esc(a.appNo || '-')}</b><br><span style="font-size:11px;color:var(--muted);">${esc(a.submissionDate)}</span></td>
+          <td><b>${esc(a.pName)}</b><br><span style="font-size:11.5px;color:var(--muted);">पिता: ${esc(a.fName)}</span></td>
+          <td>${esc(a.mobile)}</td>
+          <td>
+            <span class="badge ${a.isOnline ? 'b-blue' : 'b-gray'}">${esc(a.mode)}</span><br>
+            <span style="font-size:11.5px;color:#334155;">${a.isOnline ? ('UTR: ' + esc(a.utr || '-')) : ('ऑर्गेनाइज़र: <b>' + esc(a.organizerName || '-') + '</b>')}</span>
+          </td>
+          <td><span class="badge ${badgeCls}">${esc(a.status)}</span></td>
+          <td style="white-space:nowrap;">${docsHtml || '-'}</td>
+          <td style="white-space:nowrap;">${actionsHtml || '-'}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderHisab() {
+    const list = (STATE.data && STATE.data.organizerSummary) || [];
+    const logs = (STATE.data && STATE.data.settlements) || [];
+    const isSuper = STATE.user.role === 'SUPER_ADMIN';
+
+    document.getElementById('hisabTableBody').innerHTML = list.length ? list.map(o => `
+      <tr>
+        <td><b>${esc(o.organizerName)}</b></td>
+        <td>${o.paidCount} फॉर्म</td>
+        <td><b>₹${o.cashCollected}</b></td>
+        <td style="color:var(--warning);">₹${o.pendingCount * 10} (${o.pendingCount})</td>
+        <td style="color:var(--success);font-weight:700;">₹${o.cashGiven}</td>
+        <td><span class="badge ${o.cashRemaining > 0 ? 'b-red' : 'b-green'}">₹${o.cashRemaining}</span></td>
+        ${isSuper ? `<td><button class="btn btn-sm btn-primary" onclick="openSettleModal('${esc(o.organizerName)}')">➕ जमा लिखें</button></td>` : ''}
+      </tr>
+    `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">अभी कोई कैश डेटा नहीं है।</td></tr>';
+
+    document.getElementById('settleLogBody').innerHTML = logs.length ? logs.map(l => `
+      <tr>
+        <td>${esc(l.date)}</td>
+        <td><b>${esc(l.organizerName)}</b></td>
+        <td style="color:var(--success);font-weight:700;">₹${l.amount}</td>
+        <td>${esc(l.note || '-')}</td>
+        <td>${esc(l.recordedBy)}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">अभी कोई जमा एंट्री नहीं है।</td></tr>';
+  }
+
+  function renderUsers() {
+    const users = (STATE.data && STATE.data.users) || [];
+    document.getElementById('usersTableBody').innerHTML = users.map(u => {
+      const stCls = u.status === 'Approved' ? 'b-green' : u.status === 'Pending' ? 'b-yellow' : 'b-red';
+      const isSA = u.role === 'SUPER_ADMIN';
+
+      let ctrl = '';
+      if (!isSA) {
+        if (u.status !== 'Approved') {
+          ctrl += `<button class="btn btn-sm btn-success" onclick="changeUserStatus('${esc(u.userId)}', 'Approved')">✅ Approve</button> `;
+        }
+        if (u.status !== 'Dismissed') {
+          ctrl += `<button class="btn btn-sm btn-danger" onclick="changeUserStatus('${esc(u.userId)}', 'Dismissed')">🚫 Dismiss</button> `;
+        }
+      }
+      ctrl += `<button class="btn btn-sm btn-warning" onclick="openResetPassModal('${esc(u.userId)}', '${esc(u.fullName)}')">🔑 Reset Pass</button>`;
+
+      return `
+        <tr>
+          <td><b>${esc(u.fullName)}</b><br><span style="font-size:11.5px;color:var(--muted);">${esc(u.mobile)}</span></td>
+          <td><code>${esc(u.userId)}</code></td>
+          <td><b>${esc(u.password)}</b></td>
+          <td><span class="badge ${isSA ? 'b-blue' : 'b-gray'}">${esc(u.role)}</span> <span class="badge ${stCls}">${esc(u.status)}</span></td>
+          <td>${esc(u.lastLogin)}<br><span style="font-size:11.5px;color:var(--muted);">लॉगिन संख्या: ${u.loginCount}</span></td>
+          <td style="white-space:nowrap;">${ctrl}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function acceptAppPayment(row, name) {
+    if (!confirm(name + ' का ₹10 पेमेंट स्वीकार (Payment Done) करके रसीद बनाना चाहते हैं?')) return;
+    setLoader(true);
+    try {
+      const res = await apiCall({ apiAction: 'webAcceptPayment', token: STATE.token, row: row });
+      if (res.status === 'success') {
+        document.getElementById('resultModalTitle').innerText = '✅ पेमेंट स्वीकार हो गया!';
+        document.getElementById('resultModalBody').innerHTML = `
+          <p>${esc(res.message)}</p>
+          <p style="margin:8px 0;"><b>App No:</b> ${esc(res.appNo)}</p>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+            <a class="btn btn-wa" href="${res.waLink}" target="_blank">💬 WhatsApp पर रसीद भेजें</a>
+            <a class="btn btn-outline" href="${res.receiptUrl}" target="_blank">📄 रसीद PDF देखें</a>
+          </div>
+        `;
+        openModal('resultModal');
+        await loadDashboard();
+      } else {
+        alert(res.message);
+      }
+    } catch (err) {
+      alert('एरर: ' + err.message);
+    } finally {
+      setLoader(false);
+    }
+  }
+
+  function openRejectModal(row, name) {
+    document.getElementById('rejectRowNum').value = row;
+    document.getElementById('rejectApplicantLabel').innerHTML = 'आवेदक: <b>' + esc(name) + '</b> (Row ' + row + ')';
+    document.getElementById('rejectReasonSelect').selectedIndex = 0;
+    document.getElementById('rejectCustomWrap').style.display = 'none';
+    document.getElementById('rejectCustomText').value = '';
+    openModal('rejectModal');
+  }
+
+  function toggleRejectCustom() {
+    const v = document.getElementById('rejectReasonSelect').value;
+    document.getElementById('rejectCustomWrap').style.display = v === 'OTHER' ? 'block' : 'none';
+  }
+
+  async function confirmReject() {
+    const row = document.getElementById('rejectRowNum').value;
+    const sel = document.getElementById('rejectReasonSelect').value;
+    const reason = sel === 'OTHER' ? document.getElementById('rejectCustomText').value.trim() : sel;
+    if (!reason) { alert('कृपया रिजेक्शन का कारण लिखें।'); return; }
+
+    closeModal('rejectModal');
+    setLoader(true);
+    try {
+      const res = await apiCall({ apiAction: 'webRejectApplication', token: STATE.token, row: row, reason: reason });
+      if (res.status === 'success') {
+        document.getElementById('resultModalTitle').innerText = '❌ आवेदन रिजेक्ट किया गया';
+        document.getElementById('resultModalBody').innerHTML = `
+          <p>नया री-अप्लाई टोकन नंबर:</p>
+          <div style="background:#f1f5f9; border:2px dashed #0f172a; padding:10px; text-align:center; font-size:20px; font-weight:800; border-radius:8px; margin:10px 0;">
+            ${esc(res.reapplyToken)}
+          </div>
+          <a class="btn btn-wa btn-block" href="${res.waLink}" target="_blank">💬 WhatsApp पर रिजेक्शन और टोकन भेजें</a>
+        `;
+        openModal('resultModal');
+        await loadDashboard();
+      } else {
+        alert(res.message);
+      }
+    } catch (err) {
+      alert('एरर: ' + err.message);
+    } finally {
+      setLoader(false);
+    }
+  }
+
+  function openSettleModal(orgName) {
+    document.getElementById('settleOrgName').value = orgName || '';
+    document.getElementById('settleAmount').value = '';
+    document.getElementById('settleNote').value = '';
+    openModal('settleModal');
+  }
+
+  async function confirmSettlement() {
+    const organizerName = document.getElementById('settleOrgName').value.trim();
+    const amount = document.getElementById('settleAmount').value.trim();
+    const note = document.getElementById('settleNote').value.trim();
+    if (!organizerName || !amount || Number(amount) <= 0) {
+      alert('कृपया सही ऑर्गेनाइज़र नाम और राशि भरें।');
+      return;
+    }
+    closeModal('settleModal');
+    setLoader(true);
+    try {
+      const res = await apiCall({ apiAction: 'recordCashSettlement', token: STATE.token, organizerName, amount, note });
+      alert(res.message);
+      if (res.status === 'success') await loadDashboard();
+    } catch (err) {
+      alert('एरर: ' + err.message);
+    } finally {
+      setLoader(false);
+    }
+  }
+
+  async function handleAdminCreateUser(e) {
+    e.preventDefault();
+    const fullName = document.getElementById('newOrgName').value.trim();
+    const mobile = document.getElementById('newOrgMobile').value.trim();
+    const userId = document.getElementById('newOrgUserId').value.trim();
+    const password = document.getElementById('newOrgPass').value.trim();
+
+    setLoader(true);
+    try {
+      const res = await apiCall({ apiAction: 'createUserByAdmin', token: STATE.token, fullName, mobile, userId, password });
+      alert(res.message);
+      if (res.status === 'success') {
+        e.target.reset();
+        await loadDashboard();
+      }
+    } catch (err) {
+      alert('एरर: ' + err.message);
+    } finally {
+      setLoader(false);
+    }
+  }
+
+  async function changeUserStatus(targetUserId, newStatus) {
+    if (!confirm('क्या आप इस यूज़र का स्टेटस "' + newStatus + '" करना चाहते हैं?')) return;
+    setLoader(true);
+    try {
+      const res = await apiCall({ apiAction: 'updateUserStatus', token: STATE.token, targetUserId, newStatus });
+      alert(res.message);
+      if (res.status === 'success') await loadDashboard();
+    } catch (err) {
+      alert('एरर: ' + err.message);
+    } finally {
+      setLoader(false);
+    }
+  }
+
+  function openResetPassModal(uid, name) {
+    document.getElementById('resetTargetUid').value = uid;
+    document.getElementById('resetPassLabel').innerHTML = 'यूज़र: <b>' + esc(name) + '</b> (' + esc(uid) + ')';
+    document.getElementById('resetNewPassword').value = '';
+    openModal('resetPassModal');
+  }
+
+  async function confirmResetPassword() {
+    const targetUserId = document.getElementById('resetTargetUid').value;
+    const newPassword = document.getElementById('resetNewPassword').value.trim();
+    if (newPassword.length < 4) { alert('पासवर्ड कम से कम 4 अक्षर का होना चाहिए।'); return; }
+    closeModal('resetPassModal');
+    setLoader(true);
+    try {
+      const res = await apiCall({ apiAction: 'resetUserPassword', token: STATE.token, targetUserId, newPassword });
+      alert(res.message);
+      if (res.status === 'success') await loadDashboard();
+    } catch (err) {
+      alert('एरर: ' + err.message);
+    } finally {
+      setLoader(false);
+    }
+  }
+
+  // पेज खुलते ही पब्लिक कॉन्टैक्ट लाएँ और अगर पहले से लॉगिन है तो सीधे डैशबोर्ड खोलें
+  (async function init() {
+    try {
+      if (SCRIPT_URL && SCRIPT_URL.indexOf('http') === 0) {
+        const cfg = await apiCall({ apiAction: 'getPublicConfig' });
+        if (cfg.status === 'success') {
+          STATE.superAdminName = cfg.superAdminName;
+          STATE.superAdminMobile = cfg.superAdminMobile;
+        }
+      }
+    } catch (e) {}
+
+    if (STATE.token && STATE.user) {
+      enterDashboard();
+    }
+  })();
+</script>
+</body>
+</html>
