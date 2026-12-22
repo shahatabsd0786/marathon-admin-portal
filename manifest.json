@@ -1,6 +1,7 @@
 {
+  "id": "./index.html",
   "name": "Akhta Marathon",
-  "short_name": "Akhta Marathon",
+  "short_name": "Marathon",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,21 +10,21 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigZQjtw9S5GEzpXD0KGFB-_0DobMwYZ21SyH2ZAO9tc8Ipk8M2Hy2FlADHfQzifth5VfTZGIz4z5sEFS2dwwm4TaWqjFMkzUy-Mzz5ysUYjBWWencBxsHbl_Xtgvj5k9D-EQ5Ps9547ZTrPqDehV1al3o6aTj1YhIU9nh_YCp0_rlfNSYbpgbkv5ho22S6/s1600/WhatsApp%20Image%202026-12-22%20at%2023.01.48.jpeg",
+      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigZQjtw9S5GEzpXD0KGFB-_0DobMwYZ21SyH2ZAO9tc8Ipk8M2Hy2FlADHfQzifth5VfTZGIz4z5sEFS2dwwm4TaWqjFMkzUy-Mzz5ysUYjBWWencBxsHbl_Xtgvj5k9D-EQ5Ps9547ZTrPqDehV1al3o6aTj1YhIU9nh_YCp0_rlfNSYbpgbkv5ho22S6/s192-c-rp/WhatsApp%20Image%202026-12-22%20at%2023.01.48.jpeg",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigZQjtw9S5GEzpXD0KGFB-_0DobMwYZ21SyH2ZAO9tc8Ipk8M2Hy2FlADHfQzifth5VfTZGIz4z5sEFS2dwwm4TaWqjFMkzUy-Mzz5ysUYjBWWencBxsHbl_Xtgvj5k9D-EQ5Ps9547ZTrPqDehV1al3o6aTj1YhIU9nh_YCp0_rlfNSYbpgbkv5ho22S6/s1600/WhatsApp%20Image%202026-12-22%20at%2023.01.48.jpeg",
+      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigZQjtw9S5GEzpXD0KGFB-_0DobMwYZ21SyH2ZAO9tc8Ipk8M2Hy2FlADHfQzifth5VfTZGIz4z5sEFS2dwwm4TaWqjFMkzUy-Mzz5ysUYjBWWencBxsHbl_Xtgvj5k9D-EQ5Ps9547ZTrPqDehV1al3o6aTj1YhIU9nh_YCp0_rlfNSYbpgbkv5ho22S6/s512-c-rp/WhatsApp%20Image%202026-12-22%20at%2023.01.48.jpeg",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigZQjtw9S5GEzpXD0KGFB-_0DobMwYZ21SyH2ZAO9tc8Ipk8M2Hy2FlADHfQzifth5VfTZGIz4z5sEFS2dwwm4TaWqjFMkzUy-Mzz5ysUYjBWWencBxsHbl_Xtgvj5k9D-EQ5Ps9547ZTrPqDehV1al3o6aTj1YhIU9nh_YCp0_rlfNSYbpgbkv5ho22S6/s1600/WhatsApp%20Image%202026-12-22%20at%2023.01.48.jpeg",
+      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigZQjtw9S5GEzpXD0KGFB-_0DobMwYZ21SyH2ZAO9tc8Ipk8M2Hy2FlADHfQzifth5VfTZGIz4z5sEFS2dwwm4TaWqjFMkzUy-Mzz5ysUYjBWWencBxsHbl_Xtgvj5k9D-EQ5Ps9547ZTrPqDehV1al3o6aTj1YhIU9nh_YCp0_rlfNSYbpgbkv5ho22S6/s512-c-rp/WhatsApp%20Image%202026-12-22%20at%2023.01.48.jpeg",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ]
