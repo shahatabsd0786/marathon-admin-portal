@@ -132,6 +132,21 @@
     .toast.show{transform:translateY(0);opacity:1;}.toast.err{border-left-color:#ef4444;}
     .loader-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:300;backdrop-filter:blur(2px);}
     .loader-overlay.open{display:flex;}.loader-box{background:#fff;padding:16px 26px;border-radius:14px;font-weight:800;color:var(--primary);box-shadow:0 15px 35px rgba(0,0,0,.25);}
+    /* ===== FRONTEND TOP-3 CROWN & RANK HIGHLIGHTS ===== */
+    .rank-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;margin-right:5px;vertical-align:middle;white-space:nowrap;}
+    .rank-1{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#451a03;border:1px solid #d97706;box-shadow:0 2px 6px rgba(245,158,11,.35);}
+    .rank-2{background:linear-gradient(135deg,#cbd5e1,#f1f5f9);color:#1e293b;border:1px solid #94a3b8;}
+    .rank-3{background:linear-gradient(135deg,#fdba74,#fed7aa);color:#7c2d12;border:1px solid #ea580c;}
+    tr.rank-row-1 td{background:#fefce8;}tr.rank-row-1:hover td{background:#fef9c3;}
+    tr.rank-row-2 td{background:#f8fafc;}tr.rank-row-2:hover td{background:#f1f5f9;}
+    tr.rank-row-3 td{background:#fff7ed;}tr.rank-row-3:hover td{background:#ffedd5;}
+    .top-receivers-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:linear-gradient(135deg,#fefce8,#eff6ff);border:1.5px solid #fcd34d;border-radius:12px;padding:10px 12px;margin-bottom:14px;}
+    .top-receivers-title{font-size:12.5px;font-weight:800;color:#78350f;margin-right:4px;white-space:nowrap;}
+    .top-receiver-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:transform .15s;}
+    .top-receiver-chip:hover{transform:translateY(-1px);}
+    .top-receiver-chip.chip-1{background:linear-gradient(135deg,#fef08a,#fde047);color:#451a03;border-color:#d97706;}
+    .top-receiver-chip.chip-2{background:linear-gradient(135deg,#e2e8f0,#f8fafc);color:#0f172a;border-color:#94a3b8;}
+    .top-receiver-chip.chip-3{background:linear-gradient(135deg,#fed7aa,#ffedd5);color:#7c2d12;border-color:#ea580c;}
     @media print{.topbar,.nav-bar,.filters,.sub-tab-bar,.action-group,.btn,.quick-action-bar,.pending-banner{display:none!important;}body{background:#fff;}.card{box-shadow:none;border:1px solid #000;}}
   </style>
 </head>
@@ -241,6 +256,7 @@
           <div><div class="card-title">📋 All Participants & Application PDFs</div><div id="orgCashHint" style="font-size:12.5px;color:var(--primary);font-weight:600;margin-top:3px;"></div></div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span id="filteredCountBadge" class="badge b-blue">Showing 0</span><button class="btn btn-sm btn-success" onclick="exportParticipantsCSV()">📥 Export Excel (CSV)</button></div>
         </div>
+        <div id="participantTopReceivers" class="top-receivers-bar" style="display:none;"></div>
         <div class="filters">
           <input type="text" id="searchInput" placeholder="🔍 Search Name, Mobile, App No, Organizer, UTR, Token..." oninput="renderApplications()" />
           <select id="filterStatus" onchange="renderApplications()"><option value="ALL">All Statuses</option><option value="PENDING">Pending / Re-applied</option><option value="DONE">Payment Done</option><option value="REJECTED">Rejected</option></select>
@@ -498,6 +514,80 @@
   function jsArg(s) { return esc(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
   function normKey(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
 
+  // === FRONTEND-ONLY LEADERBOARD HELPERS (Google Sheet में कोई अपडेट नहीं) ===
+  function getRankBadgeHtml(rank, shortMode) {
+    if (rank === 1) return '<span class="rank-tag rank-1">👑 ' + (shortMode ? '#1' : '1st') + '</span>';
+    if (rank === 2) return '<span class="rank-tag rank-2">🥈 ' + (shortMode ? '#2' : '2nd') + '</span>';
+    if (rank === 3) return '<span class="rank-tag rank-3">🥉 ' + (shortMode ? '#3' : '3rd') + '</span>';
+    return '';
+  }
+
+  function getRankRowClass(rank) {
+    if (rank === 1) return 'rank-row-1';
+    if (rank === 2) return 'rank-row-2';
+    if (rank === 3) return 'rank-row-3';
+    return '';
+  }
+
+  function getSortedOrganizersByPayment(list) {
+    const arr = (list || []).slice().sort((a, b) => {
+      const diffGiven = (Number(b.cashGiven) || 0) - (Number(a.cashGiven) || 0);
+      if (diffGiven !== 0) return diffGiven;
+      const diffCol = (Number(b.cashCollected) || 0) - (Number(a.cashCollected) || 0);
+      if (diffCol !== 0) return diffCol;
+      return (Number(b.paidCount) || 0) - (Number(a.paidCount) || 0);
+    });
+    let rankCounter = 0;
+    return arr.map(o => {
+      let rank = 0;
+      if ((Number(o.cashGiven) || 0) > 0 && rankCounter < 3) {
+        rankCounter++;
+        rank = rankCounter;
+      }
+      return Object.assign({}, o, { _payRank: rank });
+    });
+  }
+
+  function getParticipantReceiverLeaderboard(apps) {
+    const tally = {};
+    (apps || []).forEach(a => {
+      if (a.isOnline) return;
+      const rawName = String(a.organizerName || '').trim();
+      const key = normKey(rawName);
+      if (!key || key === 'direct') return;
+      if (!tally[key]) tally[key] = { key, name: rawName, paidForms: 0, totalForms: 0, amount: 0 };
+      tally[key].totalForms++;
+      if (a.status === 'Payment Done') {
+        tally[key].paidForms++;
+        tally[key].amount += 10;
+      }
+    });
+    const sorted = Object.values(tally).sort((a, b) => {
+      if (b.amount !== a.amount) return b.amount - a.amount;
+      if (b.paidForms !== a.paidForms) return b.paidForms - a.paidForms;
+      return b.totalForms - a.totalForms;
+    });
+    const map = {};
+    const top3 = [];
+    let r = 0;
+    sorted.forEach(item => {
+      if (item.paidForms > 0 && r < 3) {
+        r++;
+        item.rank = r;
+        map[item.key] = item;
+        top3.push(item);
+      }
+    });
+    return { top3, map };
+  }
+
+  function filterByTopReceiver(name) {
+    const inp = document.getElementById('searchInput');
+    if (!inp) return;
+    inp.value = (normKey(inp.value) === normKey(name)) ? '' : name;
+    renderApplications();
+  }
+
   let toastTimer = null;
   function showToast(msg, isErr) { const el = document.getElementById('toast'); el.innerText = msg; el.className = 'toast show' + (isErr ? ' err' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 4800); }
   function togglePwd(id, btn) { const i = document.getElementById(id), p = i.type === 'password'; i.type = p ? 'text' : 'password'; btn.innerText = p ? '🙈' : '👁️'; }
@@ -708,9 +798,9 @@
       <tr><td>Pending Approval</td><td><b style="color:var(--warning);">${s.pendingUsers}</b></td></tr>
       <tr><td>Logged In At Least Once</td><td><b style="color:var(--primary);">${s.loggedInUsersCount}</b></td></tr></table>`;
 
-    const orgs = STATE.data.organizerSummary || [];
-    document.getElementById('overviewOrgBody').innerHTML = orgs.length ? orgs.map(o => `<tr>
-      <td><button class="link-btn" onclick="openOrgDetail('${jsArg(o.organizerName)}')">${esc(o.organizerName)} 🔍</button></td>
+    const orgs = getSortedOrganizersByPayment(STATE.data.organizerSummary || []);
+    document.getElementById('overviewOrgBody').innerHTML = orgs.length ? orgs.map(o => `<tr class="${getRankRowClass(o._payRank)}">
+      <td>${getRankBadgeHtml(o._payRank, false)}<button class="link-btn" onclick="openOrgDetail('${jsArg(o.organizerName)}')">${esc(o.organizerName)} 🔍</button></td>
       <td><b>₹${o.cashCollected}</b> (${o.paidCount})</td>
       <td style="color:var(--success);font-weight:700;">₹${o.cashGiven}${o.pendingHandover > 0 ? `<br><span style="font-size:11px;color:var(--warning);">(₹${o.pendingHandover} Pending)</span>` : ''}</td>
       <td><span class="badge ${o.cashRemaining > 0 ? 'b-red' : 'b-green'}">₹${o.cashRemaining}</span></td>
@@ -722,6 +812,21 @@
     const apps = (STATE.data && STATE.data.applications) || [], q = document.getElementById('searchInput').value.trim().toLowerCase();
     const fStatus = document.getElementById('filterStatus').value, fMode = document.getElementById('filterMode').value;
     const isSuper = STATE.user.role === 'SUPER_ADMIN', myKey = normKey(STATE.user.fullName);
+
+    const recLB = getParticipantReceiverLeaderboard(apps);
+    const topBar = document.getElementById('participantTopReceivers');
+    if (topBar) {
+      if (recLB.top3.length) {
+        topBar.style.display = 'flex';
+        topBar.innerHTML = '<span class="top-receivers-title">🏆 Top Receivers (Forms &amp; Cash):</span>' + recLB.top3.map(t => {
+          const icon = t.rank === 1 ? '👑 1st' : (t.rank === 2 ? '🥈 2nd' : '🥉 3rd');
+          return `<button type="button" class="top-receiver-chip chip-${t.rank}" onclick="filterByTopReceiver('${jsArg(t.name)}')" title="Click to filter by ${esc(t.name)}">${icon}: <b>${esc(t.name)}</b> (${t.paidForms} Forms • ₹${t.amount})</button>`;
+        }).join('');
+      } else {
+        topBar.style.display = 'none';
+        topBar.innerHTML = '';
+      }
+    }
 
     const filtered = apps.filter(a => {
       if (q && (a.pName + ' ' + a.fName + ' ' + a.mobile + ' ' + a.appNo + ' ' + a.organizerName + ' ' + a.utr + ' ' + a.reapplyToken).toLowerCase().indexOf(q) === -1) return false;
@@ -743,6 +848,8 @@
       const isMyCash = !a.isOnline && normKey(a.organizerName) === myKey;
       const canAccept = (isSuper && !isPaid) || (!isSuper && isMyCash && !isPaid && !isRejected), canReject = isSuper && !isRejected;
       const canUndo = (isSuper && (isPaid || isRejected)) || (!isSuper && isMyCash && isPaid);
+      const recRankInfo = (!a.isOnline && a.organizerName) ? recLB.map[normKey(a.organizerName)] : null;
+      const recRankTag = recRankInfo ? (' ' + getRankBadgeHtml(recRankInfo.rank, true)) : '';
 
       let tokenHtml = '';
       if (a.reapplyToken) {
@@ -787,7 +894,7 @@
         <td><b>${esc(a.appNo || '-')}</b><br><span style="font-size:11px;color:var(--muted);">${esc(a.submissionDate)}</span></td>
         <td><b>${esc(a.pName)}</b><br><span style="font-size:11.5px;color:var(--muted);">S/o: ${esc(a.fName)}</span></td>
         <td><b>${esc(a.mobile)}</b></td>
-        <td><span class="badge ${a.isOnline ? 'b-blue' : 'b-gray'}">${esc(a.mode)}</span><br><span style="font-size:11.5px;">${a.isOnline ? ('UTR: ' + esc(a.utr || '-')) : ('Receiver: <b>' + esc(a.organizerName || 'Direct') + '</b>')}</span></td>
+        <td><span class="badge ${a.isOnline ? 'b-blue' : 'b-gray'}">${esc(a.mode)}</span><br><span style="font-size:11.5px;">${a.isOnline ? ('UTR: ' + esc(a.utr || '-')) : ('Receiver: <b>' + esc(a.organizerName || 'Direct') + '</b>' + recRankTag)}</span></td>
         <td><span class="badge ${badgeCls}">${esc(a.status)}</span>${a.rejectReason ? `<div style="font-size:11px;color:var(--danger);margin-top:2px;">${esc(a.rejectReason)}</div>` : ''}${tokenHtml}</td>
         <td><div class="action-group">${docsHtml || '-'}</div></td>
         <td>${act}</td>
@@ -796,7 +903,7 @@
   }
 
   function renderFinance() {
-    const s = STATE.data.stats, list = STATE.data.organizerSummary || [], logs = STATE.data.settlements || [], funds = STATE.data.otherFunds || [];
+    const s = STATE.data.stats, list = getSortedOrganizersByPayment(STATE.data.organizerSummary || []), logs = STATE.data.settlements || [], funds = STATE.data.otherFunds || [];
     const isSuper = STATE.user.role === 'SUPER_ADMIN', myKey = normKey(STATE.user.fullName);
 
     document.getElementById('financeTopCards').innerHTML = `
@@ -818,8 +925,8 @@
       const receiveDueBtn = (isSuper && o.cashRemaining > 0)
         ? `<button class="btn btn-xs btn-success" onclick="openReceiveDueModal('${jsArg(o.organizerName)}', ${o.cashRemaining})">✅ Receive Due (₹${o.cashRemaining})</button>`
         : '';
-      return `<tr>
-        <td><button class="link-btn" onclick="openOrgDetail('${jsArg(o.organizerName)}')">${esc(o.organizerName)} 🔍</button></td>
+      return `<tr class="${getRankRowClass(o._payRank)}">
+        <td>${getRankBadgeHtml(o._payRank, false)}<button class="link-btn" onclick="openOrgDetail('${jsArg(o.organizerName)}')">${esc(o.organizerName)} 🔍</button></td>
         <td>${o.paidCount}</td><td><b>₹${o.cashCollected}</b></td>
         <td style="color:var(--warning);font-weight:700;">₹${o.pendingCount * 10} (${o.pendingCount})</td>
         <td style="color:var(--success);font-weight:700;">
