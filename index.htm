@@ -764,9 +764,21 @@
       if (canReject) act += `<button class="btn btn-xs btn-danger" onclick="openRejectModal(${a.row})">❌ Reject</button>`;
       if (canUndo) act += `<button class="btn btn-xs btn-warning" onclick="undoAppStatus(${a.row})">↩️ Undo</button>`;
       if (isSuper) act += `<button class="btn btn-xs btn-info" onclick="openEditAppModal(${a.row})">✏️ Edit</button>`;
-      if (isSuper && isPaid && a.receiptUrl) {
-        const waMsg = 'नमस्ते ' + a.pName + ', "दौड़ेगा अखता मिनी मैराथन 2027" (आवेदन संख्या: ' + a.appNo + ') के लिए आपका ₹10 पेमेंट स्वीकार हो गया है। रसीद: ' + a.receiptUrl;
-        act += `<a class="btn btn-xs btn-wa" href="${buildWaLink(a.waMobile, waMsg)}" target="_blank">💬 Receipt</a>`;
+      if (isSuper) {
+        const groupLink = 'https://chat.whatsapp.com/Ex7u81nmyVKB4OJoaWn0cs?s=cl&p=a&iam=2';
+        let waMsg = '';
+
+        if (isPaid) {
+          const receiptPart = a.receiptUrl ? ('\nरसीद: ' + a.receiptUrl) : '';
+          waMsg = 'नमस्ते ' + a.pName + ',\n"दौड़ेगा अखता मिनी मैराथन 2027" (आवेदन संख्या: ' + a.appNo + ') के लिए आपका ₹10 पेमेंट स्वीकार हो गया है।' + receiptPart + '\n\nअगली जानकारी के लिए हमारा WhatsApp ग्रुप ज्वाइन करें:\n' + groupLink;
+        } else if (isRejected) {
+          const tokenPart = (a.reapplyToken && a.reapplyToken.indexOf('RE-') === 0) ? ('\nरी-अप्लाई टोकन: *' + a.reapplyToken + '*') : '';
+          waMsg = 'नमस्ते ' + a.pName + ',\n"दौड़ेगा अखता मिनी मैराथन 2027" (आवेदन संख्या: ' + a.appNo + ') का आवेदन रिजेक्ट हुआ है। कारण: ' + (a.rejectReason || 'Form Correction') + '। कृपया सुधार कर पुनः सबमिट करें।' + tokenPart + '\n\nअपडेट के लिए हमारा WhatsApp ग्रुप ज्वाइन करें:\n' + groupLink;
+        } else {
+          waMsg = 'नमस्ते ' + a.pName + ',\n"दौड़ेगा अखता मिनी मैराथन 2027" (आवेदन संख्या: ' + a.appNo + ') के संबंध में।\n\nअगली जानकारी के लिए हमारा WhatsApp ग्रुप ज्वाइन करें:\n' + groupLink;
+        }
+
+        act += `<a class="btn btn-xs btn-wa" href="${buildWaLink(a.waMobile || a.mobile, waMsg)}" target="_blank">💬 WhatsApp</a>`;
       }
       if (isSuper) act += `<button class="btn btn-xs btn-outline" style="color:var(--danger);border-color:#fca5a5;" onclick="deleteRecord('Marathon_Applications', ${a.row}, 'participant')">🗑️</button>`;
       act += '</div>';
